@@ -483,6 +483,11 @@ textarea {
 
 .table td.actions {
   text-align: right;
+  white-space: nowrap;
+}
+
+.table td.actions .button + .button {
+  margin-left: 0.35rem;
 }
 
 .table tbody tr:last-child td {
@@ -870,4 +875,14 @@ textarea:focus {
 .options button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.badge-low {
+  background: #fff9db;
+  color: #a35f00;
+}
+
+.badge-empty {
+  background: #fff5f5;
+  color: #c92a2a;
 }

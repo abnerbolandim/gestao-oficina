@@ -7,6 +7,7 @@ const links = [
   { to: '/ordens', label: 'Ordens de serviço' },
   { to: '/clientes', label: 'Clientes' },
   { to: '/veiculos', label: 'Veículos' },
+  { to: '/pecas', label: 'Peças' },
 ]
 
 export function AppLayout() {

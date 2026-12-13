@@ -97,3 +97,10 @@ export type Part = {
   price: number
   stock: number
 }
+
+export type PartInput = {
+  name: string
+  sku: string
+  price: number
+  stock: number
+}
