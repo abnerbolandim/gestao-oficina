@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: notifications
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:oficina}
+    password: ${RABBITMQ_PASSWORD:oficina}
+    listener:
+      simple:
+        prefetch: 10
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+oficina:
+  name: Oficina Modelo
+  exchange: oficina.events
+  routing-key: service-order.completed
+  queue: notifications.receipts
+  dead-letter-queue: notifications.receipts.dlq
+  mail-from: recibos@oficina.dev
+  receipts-dir: ${RECEIPTS_DIR:receipts}
+  time-zone: America/Sao_Paulo
