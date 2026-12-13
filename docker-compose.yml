@@ -55,6 +55,33 @@ services:
       mailpit:
         condition: service_started
 
+  api:
+    build:
+      context: .
+      dockerfile: src/Oficina.Api/Dockerfile
+    environment:
+      ConnectionStrings__Oficina: Host=db;Port=5432;Database=oficina;Username=oficina;Password=oficina
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Username: oficina
+      RabbitMq__Password: oficina
+      Jwt__Key: ${JWT_KEY:-compose-demo-key-troque-em-producao-0123456789}
+      Database__MigrateOnStartup: "true"
+      Seed__Password: ${SEED_PASSWORD:-Oficina@123}
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   db-data:
   rabbitmq-data:

@@ -44,14 +44,16 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
     app.MapScalarApiReference("/docs", options => options.AddPreferredSecuritySchemes("Bearer")).AllowAnonymous();
+}
 
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<OficinaDbContext>();
     await db.Database.MigrateAsync();
-    await DevelopmentSeeder.SeedUsersAsync(
-        db,
-        scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(),
-        app.Configuration["Seed:Password"] ?? throw new InvalidOperationException("Seed:Password is missing."));
+
+    if (app.Configuration["Seed:Password"] is { Length: > 0 } seedPassword)
+        await DevelopmentSeeder.SeedUsersAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(), seedPassword);
 }
 
 app.MapControllers();
