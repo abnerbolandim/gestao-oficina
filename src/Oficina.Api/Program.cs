@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
@@ -50,14 +51,25 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<OficinaDbContext>();
-    await db.Database.MigrateAsync();
+    await db.Database.OpenConnectionAsync();
+    await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_lock(7240913)");
+    try
+    {
+        await db.Database.MigrateAsync();
 
-    if (app.Configuration["Seed:Password"] is { Length: > 0 } seedPassword)
-        await DevelopmentSeeder.SeedUsersAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(), seedPassword);
+        if (app.Configuration["Seed:Password"] is { Length: > 0 } seedPassword)
+            await DevelopmentSeeder.SeedUsersAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(), seedPassword);
+    }
+    finally
+    {
+        await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_unlock(7240913)");
+        await db.Database.CloseConnectionAsync();
+    }
 }
 
 app.MapControllers();
 app.MapHealthChecks("/health").AllowAnonymous();
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
 
 app.Run();
 

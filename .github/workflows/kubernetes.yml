@@ -1,0 +1,55 @@
+name: Kubernetes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  kind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build images
+        run: |
+          docker build -t gestao-oficina-api:local -f src/Oficina.Api/Dockerfile .
+          docker build -t gestao-oficina-web:local web
+          docker build -t gestao-oficina-notifications:local services/notifications
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1.12.0
+        with:
+          cluster_name: oficina
+
+      - name: Load images into the cluster
+        run: |
+          for image in api web notifications; do
+            kind load docker-image "gestao-oficina-$image:local" --name oficina
+          done
+
+      - name: Deploy
+        run: |
+          kubectl apply -k k8s
+          kubectl -n oficina rollout status statefulset/db --timeout=180s
+          for deployment in rabbitmq mailpit api notifications web; do
+            kubectl -n oficina rollout status "deployment/$deployment" --timeout=300s
+          done
+
+      - name: Smoke test
+        run: |
+          kubectl -n oficina port-forward svc/web 8090:8080 &
+          kubectl -n oficina port-forward svc/mailpit 8026:8025 &
+          sleep 3
+          bash k8s/smoke-test.sh
+
+      - name: Show cluster state
+        if: failure()
+        run: |
+          kubectl -n oficina get pods -o wide
+          kubectl -n oficina describe pods
+          for app in api notifications web rabbitmq; do
+            kubectl -n oficina logs -l app=$app --tail=100 --all-containers || true
+          done
