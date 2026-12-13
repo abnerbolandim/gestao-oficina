@@ -4,6 +4,7 @@ import { roleLabels } from '../auth/session'
 import { Logo } from './Logo'
 
 const links = [
+  { to: '/ordens', label: 'Ordens de serviço' },
   { to: '/clientes', label: 'Clientes' },
   { to: '/veiculos', label: 'Veículos' },
 ]

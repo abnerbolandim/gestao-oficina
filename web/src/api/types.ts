@@ -48,3 +48,52 @@ export type VehicleInput = {
   model: string
   year: number
 }
+
+export type ServiceOrderStatus = 'Open' | 'InProgress' | 'Done' | 'Cancelled'
+
+export type ServiceOrderSummary = {
+  id: string
+  number: number
+  status: ServiceOrderStatus
+  plate: string
+  customerName: string
+  total: number
+  createdAt: string
+}
+
+export type ServiceItem = {
+  id: string
+  description: string
+  price: number
+}
+
+export type PartItem = {
+  id: string
+  partId: string
+  partName: string
+  quantity: number
+  unitPrice: number
+  subtotal: number
+}
+
+export type ServiceOrder = {
+  id: string
+  number: number
+  vehicleId: string
+  complaint: string
+  status: ServiceOrderStatus
+  services: ServiceItem[]
+  parts: PartItem[]
+  total: number
+  createdAt: string
+  startedAt: string | null
+  finishedAt: string | null
+}
+
+export type Part = {
+  id: string
+  name: string
+  sku: string
+  price: number
+  stock: number
+}
