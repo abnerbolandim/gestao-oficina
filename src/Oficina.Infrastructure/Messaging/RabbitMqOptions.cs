@@ -1,0 +1,23 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Oficina.Infrastructure.Messaging;
+
+public class RabbitMqOptions
+{
+    public const string Section = "RabbitMq";
+
+    [Required]
+    public string Host { get; init; } = "localhost";
+
+    [Range(1, 65535)]
+    public int Port { get; init; } = 5672;
+
+    [Required]
+    public string Username { get; init; } = string.Empty;
+
+    [Required]
+    public string Password { get; init; } = string.Empty;
+
+    [Required]
+    public string Exchange { get; init; } = "oficina.events";
+}

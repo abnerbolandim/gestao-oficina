@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Oficina.Api.Contracts;
+using Oficina.Api.Events;
 using Oficina.Domain.ServiceOrders;
 using Oficina.Domain.Users;
+using Oficina.Infrastructure.Messaging;
 using Oficina.Infrastructure.Persistence;
 
 namespace Oficina.Api.Controllers;
@@ -133,10 +135,18 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
     [Authorize(Policy = Roles.Mecanico)]
     [HttpPost("{id:guid}/complete")]
     public Task<ActionResult<ServiceOrderResponse>> Complete(Guid id, CancellationToken ct) =>
-        Change(id, order =>
+        Change(id, async order =>
         {
             order.Complete();
-            return Task.CompletedTask;
+
+            var owner = await (
+                from vehicle in db.Vehicles
+                join customer in db.Customers on vehicle.CustomerId equals customer.Id
+                where vehicle.Id == order.VehicleId
+                select new { vehicle, customer }).FirstAsync(ct);
+
+            var completed = ServiceOrderCompleted.From(order, owner.vehicle, owner.customer);
+            db.OutboxMessages.Add(OutboxMessage.Create(ServiceOrderCompleted.Type, completed, completed.CompletedAt));
         }, ct);
 
     [Authorize(Policy = Roles.Atendente)]

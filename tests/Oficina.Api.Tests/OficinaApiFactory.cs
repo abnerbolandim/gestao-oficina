@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
@@ -10,6 +11,7 @@ using Oficina.Api.Contracts;
 using Oficina.Domain.Users;
 using Oficina.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
+using Testcontainers.RabbitMq;
 
 namespace Oficina.Api.Tests;
 
@@ -18,11 +20,15 @@ public class OficinaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string Password = "Teste@123";
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:17-alpine").Build();
+    private readonly RabbitMqContainer _broker = new RabbitMqBuilder("rabbitmq:4-alpine")
+        .WithUsername("oficina")
+        .WithPassword("oficina")
+        .Build();
     private readonly ConcurrentDictionary<string, Task<string>> _tokens = new();
 
     public async ValueTask InitializeAsync()
     {
-        await _database.StartAsync();
+        await Task.WhenAll(_database.StartAsync(), _broker.StartAsync());
 
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<OficinaDbContext>();
@@ -34,6 +40,7 @@ public class OficinaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await base.DisposeAsync();
         await _database.DisposeAsync();
+        await _broker.DisposeAsync();
         GC.SuppressFinalize(this);
     }
 
@@ -41,8 +48,14 @@ public class OficinaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Oficina", _database.GetConnectionString());
+        builder.UseSetting("RabbitMq:Host", _broker.Hostname);
+        builder.UseSetting("RabbitMq:Port", _broker.GetMappedPublicPort(5672).ToString(CultureInfo.InvariantCulture));
+        builder.UseSetting("RabbitMq:Username", "oficina");
+        builder.UseSetting("RabbitMq:Password", "oficina");
         builder.UseSetting("Jwt:Key", "test-signing-key-0123456789-0123456789");
     }
+
+    public string BrokerUri => _broker.GetConnectionString();
 
     public async Task<HttpClient> ClientAs(string role)
     {
