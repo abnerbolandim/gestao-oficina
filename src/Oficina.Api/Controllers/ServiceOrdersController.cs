@@ -1,0 +1,159 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Oficina.Api.Contracts;
+using Oficina.Domain.ServiceOrders;
+using Oficina.Infrastructure.Persistence;
+
+namespace Oficina.Api.Controllers;
+
+[ApiController]
+[Route("api/service-orders")]
+public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
+{
+    [HttpGet]
+    public async Task<PagedResult<ServiceOrderSummary>> List([FromQuery] ServiceOrderQuery query, CancellationToken ct)
+    {
+        var page = Math.Max(query.Page, 1);
+        var pageSize = Math.Clamp(query.PageSize, 1, 100);
+
+        var rows =
+            from order in db.ServiceOrders.AsNoTracking()
+            join vehicle in db.Vehicles on order.VehicleId equals vehicle.Id
+            join customer in db.Customers on vehicle.CustomerId equals customer.Id
+            select new { order, vehicle, customer };
+
+        if (query.Status is not null)
+            rows = rows.Where(r => r.order.Status == query.Status);
+
+        if (query.VehicleId is not null)
+            rows = rows.Where(r => r.order.VehicleId == query.VehicleId);
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var term = query.Search.Trim();
+            var plate = new string(term.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
+            var number = int.TryParse(term.TrimStart('#'), out var n) ? n : -1;
+            rows = rows.Where(r =>
+                r.order.Number == number ||
+                (plate.Length > 0 && r.vehicle.Plate.StartsWith(plate)) ||
+                EF.Functions.ILike(r.customer.Name, $"%{term}%"));
+        }
+
+        var total = await rows.CountAsync(ct);
+        var items = await rows
+            .OrderByDescending(r => r.order.Number)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(r => new ServiceOrderSummary(
+                r.order.Id,
+                r.order.Number,
+                r.order.Status,
+                r.vehicle.Plate,
+                r.customer.Name,
+                r.order.Services.Sum(s => s.Price) + r.order.Parts.Sum(p => p.Quantity * p.UnitPrice),
+                r.order.CreatedAt))
+            .ToListAsync(ct);
+
+        return new PagedResult<ServiceOrderSummary>(items, page, pageSize, total);
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<ServiceOrderResponse>> Get(Guid id, CancellationToken ct)
+    {
+        var order = await Load(id, ct);
+        return order is null ? NotFound() : ServiceOrderResponse.From(order);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<ServiceOrderResponse>> Open(OpenServiceOrderRequest request, CancellationToken ct)
+    {
+        if (!await db.Vehicles.AnyAsync(v => v.Id == request.VehicleId, ct))
+            return ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
+            {
+                ["vehicleId"] = ["Veículo não encontrado."]
+            }));
+
+        var order = new ServiceOrder(request.VehicleId, request.Complaint);
+        db.ServiceOrders.Add(order);
+        await db.SaveChangesAsync(ct);
+        return CreatedAtAction(nameof(Get), new { id = order.Id }, ServiceOrderResponse.From(order));
+    }
+
+    [HttpPost("{id:guid}/services")]
+    public Task<ActionResult<ServiceOrderResponse>> AddService(Guid id, AddServiceRequest request, CancellationToken ct) =>
+        Change(id, order =>
+        {
+            db.Add(order.AddService(request.Description, request.Price));
+            return Task.CompletedTask;
+        }, ct);
+
+    [HttpDelete("{id:guid}/services/{itemId:guid}")]
+    public Task<ActionResult<ServiceOrderResponse>> RemoveService(Guid id, Guid itemId, CancellationToken ct) =>
+        Change(id, order =>
+        {
+            order.RemoveService(itemId);
+            return Task.CompletedTask;
+        }, ct);
+
+    [HttpPost("{id:guid}/parts")]
+    public Task<ActionResult<ServiceOrderResponse>> AddPart(Guid id, AddPartRequest request, CancellationToken ct) =>
+        Change(id, async order =>
+        {
+            var part = await db.Parts.FirstOrDefaultAsync(p => p.Id == request.PartId, ct)
+                ?? throw new Domain.DomainException("Peça não encontrada.");
+            db.Add(order.AddPart(part, request.Quantity));
+        }, ct);
+
+    [HttpDelete("{id:guid}/parts/{itemId:guid}")]
+    public Task<ActionResult<ServiceOrderResponse>> RemovePart(Guid id, Guid itemId, CancellationToken ct) =>
+        Change(id, async order =>
+        {
+            var partId = order.Parts.FirstOrDefault(p => p.Id == itemId)?.PartId
+                ?? throw new Domain.DomainException("Peça não encontrada nesta ordem.");
+            var part = await db.Parts.FirstAsync(p => p.Id == partId, ct);
+            order.RemovePart(itemId, part);
+        }, ct);
+
+    [HttpPost("{id:guid}/start")]
+    public Task<ActionResult<ServiceOrderResponse>> Start(Guid id, CancellationToken ct) =>
+        Change(id, order =>
+        {
+            order.Start();
+            return Task.CompletedTask;
+        }, ct);
+
+    [HttpPost("{id:guid}/complete")]
+    public Task<ActionResult<ServiceOrderResponse>> Complete(Guid id, CancellationToken ct) =>
+        Change(id, order =>
+        {
+            order.Complete();
+            return Task.CompletedTask;
+        }, ct);
+
+    [HttpPost("{id:guid}/cancel")]
+    public Task<ActionResult<ServiceOrderResponse>> Cancel(Guid id, CancellationToken ct) =>
+        Change(id, async order =>
+        {
+            var partIds = order.Parts.Select(p => p.PartId).Distinct().ToList();
+            var parts = await db.Parts.Where(p => partIds.Contains(p.Id)).ToListAsync(ct);
+            order.Cancel(parts);
+        }, ct);
+
+    private async Task<ActionResult<ServiceOrderResponse>> Change(Guid id, Func<ServiceOrder, Task> change, CancellationToken ct)
+    {
+        var order = await Load(id, ct);
+        if (order is null)
+            return NotFound();
+
+        await change(order);
+        await db.SaveChangesAsync(ct);
+        return ServiceOrderResponse.From(order);
+    }
+
+    private Task<ServiceOrder?> Load(Guid id, CancellationToken ct) =>
+        db.ServiceOrders
+            .Include(o => o.Services)
+            .Include(o => o.Parts)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(o => o.Id == id, ct);
+}

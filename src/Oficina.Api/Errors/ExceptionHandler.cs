@@ -13,6 +13,8 @@ public class ExceptionHandler(IProblemDetailsService problemDetails) : IExceptio
         var (status, title) = exception switch
         {
             DomainException e => (StatusCodes.Status400BadRequest, e.Message),
+            DbUpdateConcurrencyException
+                => (StatusCodes.Status409Conflict, "Outra pessoa alterou este registro agora. Tente de novo."),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } pg
                 => (StatusCodes.Status409Conflict, DuplicateMessage(pg)),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } }
@@ -37,6 +39,7 @@ public class ExceptionHandler(IProblemDetailsService problemDetails) : IExceptio
         {
             "ix_customers_cpf" => "Já existe um cliente com este CPF.",
             "ix_vehicles_plate" => "Já existe um veículo com esta placa.",
+            "ix_parts_sku" => "Já existe uma peça com este código.",
             _ => "Registro duplicado."
         };
 }

@@ -14,4 +14,20 @@ public static class Guard
 
     public static string Digits(string? value) =>
         new((value ?? string.Empty).Where(char.IsDigit).ToArray());
+
+    public static decimal Money(decimal value, string field)
+    {
+        if (value < 0)
+            throw new DomainException(field + " não pode ser negativo.");
+        if (value > 1_000_000)
+            throw new DomainException(field + " está acima do limite.");
+        return Math.Round(value, 2, MidpointRounding.AwayFromZero);
+    }
+
+    public static int Quantity(int value)
+    {
+        if (value <= 0)
+            throw new DomainException("Quantidade deve ser maior que zero.");
+        return value;
+    }
 }
