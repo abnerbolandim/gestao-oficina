@@ -1,0 +1,31 @@
+export type Role = 'atendente' | 'mecanico'
+
+export type LoginResponse = {
+  token: string
+  expiresAt: string
+  name: string
+  role: Role
+}
+
+export type Paged<T> = {
+  items: T[]
+  page: number
+  pageSize: number
+  total: number
+}
+
+export type Customer = {
+  id: string
+  name: string
+  cpf: string
+  phone: string
+  email: string | null
+  createdAt: string
+}
+
+export type CustomerInput = {
+  name: string
+  cpf: string
+  phone: string
+  email: string | null
+}
