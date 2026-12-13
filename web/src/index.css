@@ -489,6 +489,65 @@ textarea {
   border-bottom: 0;
 }
 
+.plate {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-top-width: 5px;
+  border-top-color: #1c4fa0;
+  border-radius: 4px;
+  background: #fff;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.plate-input {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.08em;
+}
+
+.picked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.6rem;
+  padding: 0 0.4rem 0 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--canvas);
+  font-weight: 400;
+}
+
+.options {
+  display: grid;
+  gap: 0.25rem;
+  min-height: 2rem;
+  font-weight: 400;
+}
+
+.options button {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .options button:hover {
+    border-color: var(--accent);
+  }
+}
+
 .pagination {
   display: flex;
   align-items: center;

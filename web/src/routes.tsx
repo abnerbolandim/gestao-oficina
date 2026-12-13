@@ -3,6 +3,7 @@ import { LoginPage } from './auth/LoginPage'
 import { RequireAuth } from './auth/RequireAuth'
 import { CustomersPage } from './customers/CustomersPage'
 import { AppLayout } from './layout/AppLayout'
+import { VehiclesPage } from './vehicles/VehiclesPage'
 
 export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
@@ -14,6 +15,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <Navigate to="/clientes" replace /> },
           { path: 'clientes', element: <CustomersPage /> },
+          { path: 'veiculos', element: <VehiclesPage /> },
         ],
       },
     ],

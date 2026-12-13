@@ -15,27 +15,28 @@ public class VehiclesController(OficinaDbContext db) : ControllerBase
     [HttpGet]
     public async Task<PagedResult<VehicleResponse>> List([FromQuery] PageQuery query, [FromQuery] Guid? customerId, CancellationToken ct)
     {
-        var vehicles = db.Vehicles.AsNoTracking();
+        var vehicles = WithOwner();
 
         if (customerId is not null)
-            vehicles = vehicles.Where(v => v.CustomerId == customerId);
+            vehicles = vehicles.Where(r => r.Vehicle.CustomerId == customerId);
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
             var term = query.Search.Trim();
             var plate = new string(term.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
-            vehicles = vehicles.Where(v =>
-                (plate.Length > 0 && v.Plate.StartsWith(plate)) ||
-                EF.Functions.ILike(v.Model, $"%{term}%") ||
-                EF.Functions.ILike(v.Brand, $"%{term}%"));
+            vehicles = vehicles.Where(r =>
+                (plate.Length > 0 && r.Vehicle.Plate.StartsWith(plate)) ||
+                EF.Functions.ILike(r.Vehicle.Model, $"%{term}%") ||
+                EF.Functions.ILike(r.Vehicle.Brand, $"%{term}%") ||
+                EF.Functions.ILike(r.CustomerName, $"%{term}%"));
         }
 
         var total = await vehicles.CountAsync(ct);
         var items = await vehicles
-            .OrderBy(v => v.Plate)
+            .OrderBy(r => r.Vehicle.Plate)
             .Skip(query.Skip)
             .Take(query.SafePageSize)
-            .Select(v => VehicleResponse.From(v))
+            .Select(r => VehicleResponse.From(r.Vehicle, r.CustomerName))
             .ToListAsync(ct);
 
         return new PagedResult<VehicleResponse>(items, query.SafePage, query.SafePageSize, total);
@@ -44,15 +45,16 @@ public class VehiclesController(OficinaDbContext db) : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<VehicleResponse>> Get(Guid id, CancellationToken ct)
     {
-        var vehicle = await db.Vehicles.AsNoTracking().FirstOrDefaultAsync(v => v.Id == id, ct);
-        return vehicle is null ? NotFound() : VehicleResponse.From(vehicle);
+        var row = await WithOwner().FirstOrDefaultAsync(r => r.Vehicle.Id == id, ct);
+        return row is null ? NotFound() : VehicleResponse.From(row.Vehicle, row.CustomerName);
     }
 
     [Authorize(Policy = Roles.Atendente)]
     [HttpPost]
     public async Task<ActionResult<VehicleResponse>> Create(CreateVehicleRequest request, CancellationToken ct)
     {
-        if (!await db.Customers.AnyAsync(c => c.Id == request.CustomerId, ct))
+        var customerName = await OwnerName(request.CustomerId, ct);
+        if (customerName is null)
             return ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
             {
                 ["customerId"] = ["Cliente não encontrado."]
@@ -61,7 +63,7 @@ public class VehiclesController(OficinaDbContext db) : ControllerBase
         var vehicle = new Vehicle(request.CustomerId, request.Plate, request.Brand, request.Model, request.Year);
         db.Vehicles.Add(vehicle);
         await db.SaveChangesAsync(ct);
-        return CreatedAtAction(nameof(Get), new { id = vehicle.Id }, VehicleResponse.From(vehicle));
+        return CreatedAtAction(nameof(Get), new { id = vehicle.Id }, VehicleResponse.From(vehicle, customerName));
     }
 
     [Authorize(Policy = Roles.Atendente)]
@@ -74,7 +76,7 @@ public class VehiclesController(OficinaDbContext db) : ControllerBase
 
         vehicle.Update(request.Brand, request.Model, request.Year);
         await db.SaveChangesAsync(ct);
-        return VehicleResponse.From(vehicle);
+        return VehicleResponse.From(vehicle, await OwnerName(vehicle.CustomerId, ct) ?? string.Empty);
     }
 
     [Authorize(Policy = Roles.Atendente)]
@@ -88,5 +90,19 @@ public class VehiclesController(OficinaDbContext db) : ControllerBase
         db.Vehicles.Remove(vehicle);
         await db.SaveChangesAsync(ct);
         return NoContent();
+    }
+
+    private IQueryable<VehicleWithOwner> WithOwner() =>
+        from vehicle in db.Vehicles.AsNoTracking()
+        join customer in db.Customers.AsNoTracking() on vehicle.CustomerId equals customer.Id
+        select new VehicleWithOwner { Vehicle = vehicle, CustomerName = customer.Name };
+
+    private Task<string?> OwnerName(Guid customerId, CancellationToken ct) =>
+        db.Customers.Where(c => c.Id == customerId).Select(c => (string?)c.Name).FirstOrDefaultAsync(ct);
+
+    private sealed class VehicleWithOwner
+    {
+        public required Vehicle Vehicle { get; init; }
+        public required string CustomerName { get; init; }
     }
 }

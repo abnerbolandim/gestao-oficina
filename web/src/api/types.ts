@@ -29,3 +29,22 @@ export type CustomerInput = {
   phone: string
   email: string | null
 }
+
+export type Vehicle = {
+  id: string
+  customerId: string
+  customerName: string
+  plate: string
+  brand: string
+  model: string
+  year: number
+  createdAt: string
+}
+
+export type VehicleInput = {
+  customerId: string
+  plate: string
+  brand: string
+  model: string
+  year: number
+}

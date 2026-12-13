@@ -3,7 +3,10 @@ import { useAuth } from '../auth/context'
 import { roleLabels } from '../auth/session'
 import { Logo } from './Logo'
 
-const links = [{ to: '/clientes', label: 'Clientes' }]
+const links = [
+  { to: '/clientes', label: 'Clientes' },
+  { to: '/veiculos', label: 'Veículos' },
+]
 
 export function AppLayout() {
   const { session, logout } = useAuth()
