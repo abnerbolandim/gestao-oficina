@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Oficina.Api.Contracts;
 using Oficina.Domain.Parts;
+using Oficina.Domain.Users;
 using Oficina.Infrastructure.Persistence;
 
 namespace Oficina.Api.Controllers;
@@ -42,6 +44,7 @@ public class PartsController(OficinaDbContext db) : ControllerBase
         return part is null ? NotFound() : PartResponse.From(part);
     }
 
+    [Authorize(Policy = Roles.Atendente)]
     [HttpPost]
     public async Task<ActionResult<PartResponse>> Create(CreatePartRequest request, CancellationToken ct)
     {
@@ -51,6 +54,7 @@ public class PartsController(OficinaDbContext db) : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = part.Id }, PartResponse.From(part));
     }
 
+    [Authorize(Policy = Roles.Atendente)]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<PartResponse>> Update(Guid id, UpdatePartRequest request, CancellationToken ct)
     {
@@ -63,6 +67,7 @@ public class PartsController(OficinaDbContext db) : ControllerBase
         return PartResponse.From(part);
     }
 
+    [Authorize(Policy = Roles.Atendente)]
     [HttpPost("{id:guid}/restock")]
     public async Task<ActionResult<PartResponse>> Restock(Guid id, RestockRequest request, CancellationToken ct)
     {
@@ -75,6 +80,7 @@ public class PartsController(OficinaDbContext db) : ControllerBase
         return PartResponse.From(part);
     }
 
+    [Authorize(Policy = Roles.Atendente)]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {

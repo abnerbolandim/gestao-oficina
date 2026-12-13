@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Oficina.Domain.Customers;
 using Oficina.Domain.Parts;
 using Oficina.Domain.ServiceOrders;
+using Oficina.Domain.Users;
 using Oficina.Domain.Vehicles;
 
 namespace Oficina.Infrastructure.Persistence;
@@ -12,6 +13,7 @@ public class OficinaDbContext(DbContextOptions<OficinaDbContext> options) : DbCo
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<Part> Parts => Set<Part>();
     public DbSet<ServiceOrder> ServiceOrders => Set<ServiceOrder>();
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

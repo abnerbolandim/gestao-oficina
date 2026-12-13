@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Oficina.Api.Contracts;
 using Oficina.Domain.ServiceOrders;
+using Oficina.Domain.Users;
 using Oficina.Infrastructure.Persistence;
 
 namespace Oficina.Api.Controllers;
@@ -64,6 +66,7 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
         return order is null ? NotFound() : ServiceOrderResponse.From(order);
     }
 
+    [Authorize(Policy = Roles.Atendente)]
     [HttpPost]
     public async Task<ActionResult<ServiceOrderResponse>> Open(OpenServiceOrderRequest request, CancellationToken ct)
     {
@@ -79,6 +82,7 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = order.Id }, ServiceOrderResponse.From(order));
     }
 
+    [Authorize(Policy = Roles.Mecanico)]
     [HttpPost("{id:guid}/services")]
     public Task<ActionResult<ServiceOrderResponse>> AddService(Guid id, AddServiceRequest request, CancellationToken ct) =>
         Change(id, order =>
@@ -87,6 +91,7 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
             return Task.CompletedTask;
         }, ct);
 
+    [Authorize(Policy = Roles.Mecanico)]
     [HttpDelete("{id:guid}/services/{itemId:guid}")]
     public Task<ActionResult<ServiceOrderResponse>> RemoveService(Guid id, Guid itemId, CancellationToken ct) =>
         Change(id, order =>
@@ -95,6 +100,7 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
             return Task.CompletedTask;
         }, ct);
 
+    [Authorize(Policy = Roles.Mecanico)]
     [HttpPost("{id:guid}/parts")]
     public Task<ActionResult<ServiceOrderResponse>> AddPart(Guid id, AddPartRequest request, CancellationToken ct) =>
         Change(id, async order =>
@@ -104,6 +110,7 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
             db.Add(order.AddPart(part, request.Quantity));
         }, ct);
 
+    [Authorize(Policy = Roles.Mecanico)]
     [HttpDelete("{id:guid}/parts/{itemId:guid}")]
     public Task<ActionResult<ServiceOrderResponse>> RemovePart(Guid id, Guid itemId, CancellationToken ct) =>
         Change(id, async order =>
@@ -114,6 +121,7 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
             order.RemovePart(itemId, part);
         }, ct);
 
+    [Authorize(Policy = Roles.Mecanico)]
     [HttpPost("{id:guid}/start")]
     public Task<ActionResult<ServiceOrderResponse>> Start(Guid id, CancellationToken ct) =>
         Change(id, order =>
@@ -122,6 +130,7 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
             return Task.CompletedTask;
         }, ct);
 
+    [Authorize(Policy = Roles.Mecanico)]
     [HttpPost("{id:guid}/complete")]
     public Task<ActionResult<ServiceOrderResponse>> Complete(Guid id, CancellationToken ct) =>
         Change(id, order =>
@@ -130,6 +139,7 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
             return Task.CompletedTask;
         }, ct);
 
+    [Authorize(Policy = Roles.Atendente)]
     [HttpPost("{id:guid}/cancel")]
     public Task<ActionResult<ServiceOrderResponse>> Cancel(Guid id, CancellationToken ct) =>
         Change(id, async order =>

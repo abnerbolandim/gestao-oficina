@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Oficina.Api.Contracts;
 using Oficina.Domain.Customers;
+using Oficina.Domain.Users;
 using Oficina.Infrastructure.Persistence;
 
 namespace Oficina.Api.Controllers;
@@ -42,6 +44,7 @@ public class CustomersController(OficinaDbContext db) : ControllerBase
         return customer is null ? NotFound() : CustomerResponse.From(customer);
     }
 
+    [Authorize(Policy = Roles.Atendente)]
     [HttpPost]
     public async Task<ActionResult<CustomerResponse>> Create(CreateCustomerRequest request, CancellationToken ct)
     {
@@ -51,6 +54,7 @@ public class CustomersController(OficinaDbContext db) : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = customer.Id }, CustomerResponse.From(customer));
     }
 
+    [Authorize(Policy = Roles.Atendente)]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<CustomerResponse>> Update(Guid id, UpdateCustomerRequest request, CancellationToken ct)
     {
@@ -63,6 +67,7 @@ public class CustomersController(OficinaDbContext db) : ControllerBase
         return CustomerResponse.From(customer);
     }
 
+    [Authorize(Policy = Roles.Atendente)]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {

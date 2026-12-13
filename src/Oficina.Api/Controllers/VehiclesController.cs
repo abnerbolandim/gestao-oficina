@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Oficina.Api.Contracts;
 using Oficina.Domain.Vehicles;
+using Oficina.Domain.Users;
 using Oficina.Infrastructure.Persistence;
 
 namespace Oficina.Api.Controllers;
@@ -46,6 +48,7 @@ public class VehiclesController(OficinaDbContext db) : ControllerBase
         return vehicle is null ? NotFound() : VehicleResponse.From(vehicle);
     }
 
+    [Authorize(Policy = Roles.Atendente)]
     [HttpPost]
     public async Task<ActionResult<VehicleResponse>> Create(CreateVehicleRequest request, CancellationToken ct)
     {
@@ -61,6 +64,7 @@ public class VehiclesController(OficinaDbContext db) : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = vehicle.Id }, VehicleResponse.From(vehicle));
     }
 
+    [Authorize(Policy = Roles.Atendente)]
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<VehicleResponse>> Update(Guid id, UpdateVehicleRequest request, CancellationToken ct)
     {
@@ -73,6 +77,7 @@ public class VehiclesController(OficinaDbContext db) : ControllerBase
         return VehicleResponse.From(vehicle);
     }
 
+    [Authorize(Policy = Roles.Atendente)]
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
