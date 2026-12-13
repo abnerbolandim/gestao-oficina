@@ -4,4 +4,8 @@
     <Project Path="src/Oficina.Domain/Oficina.Domain.csproj" />
     <Project Path="src/Oficina.Infrastructure/Oficina.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Oficina.Api.Tests/Oficina.Api.Tests.csproj" />
+    <Project Path="tests/Oficina.Domain.Tests/Oficina.Domain.Tests.csproj" />
+  </Folder>
 </Solution>
