@@ -12,7 +12,9 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString("Oficina")
             ?? throw new InvalidOperationException("Connection string 'Oficina' is missing.");
 
-        services.AddDbContext<OficinaDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDbContext<OficinaDbContext>(options => options
+            .UseNpgsql(connectionString)
+            .UseSnakeCaseNamingConvention());
 
         return services;
     }
