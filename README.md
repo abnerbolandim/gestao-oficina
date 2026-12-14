@@ -1,0 +1,152 @@
+# Gestão de Oficina
+
+[![CI](https://github.com/abnerbolandim/gestao-oficina/actions/workflows/ci.yml/badge.svg)](https://github.com/abnerbolandim/gestao-oficina/actions/workflows/ci.yml)
+[![Kubernetes](https://github.com/abnerbolandim/gestao-oficina/actions/workflows/kubernetes.yml/badge.svg)](https://github.com/abnerbolandim/gestao-oficina/actions/workflows/kubernetes.yml)
+
+Sistema para uma oficina mecânica fictícia, a **Oficina Modelo**. O atendente cadastra clientes, veículos e peças e abre a ordem de serviço. O mecânico lança serviços e peças e conclui a OS. Na hora em que a OS é concluída, o cliente recebe por e-mail o recibo em PDF.
+
+São três aplicações conversando entre si:
+
+- **API em C# (.NET 10)** com as regras do negócio
+- **Serviço em Java (Spring Boot)** que gera o PDF e manda o e-mail
+- **Painel em React + TypeScript** usado pela oficina
+
+Tudo sobe com um comando no Docker Compose e também roda no Kubernetes. O GitHub Actions testa as três a cada push e sobe a oficina inteira num cluster kind para conferir o fluxo de ponta a ponta.
+
+![Lista de ordens de serviço](docs/screenshots/ordens.png)
+
+| Ordem de serviço | Estoque de peças |
+| --- | --- |
+| ![Detalhe de uma OS com serviços, peças e total](docs/screenshots/ordem.png) | ![Lista de peças com aviso de estoque baixo](docs/screenshots/pecas.png) |
+
+O recibo que chega para o cliente (visto no Mailpit):
+
+![E-mail com o recibo em PDF anexado](docs/screenshots/recibo-email.png)
+
+## Como funciona
+
+```mermaid
+flowchart LR
+    painel[Painel React] -->|/api| api[API .NET]
+    api --> db[(PostgreSQL)]
+    api -->|evento: OS concluída| rabbit[[RabbitMQ]]
+    rabbit --> java[Serviço Java]
+    java -->|PDF + e-mail| mail[Mailpit]
+```
+
+1. O mecânico conclui a OS no painel.
+2. A API salva a OS e, **na mesma transação**, grava o evento numa tabela `outbox_messages`.
+3. Um processo em segundo plano da API lê essa tabela e publica o evento no RabbitMQ.
+4. O serviço Java recebe o evento, gera o PDF e envia o e-mail.
+
+Se o RabbitMQ ou o serviço Java estiverem fora do ar, nada se perde: o evento espera na tabela ou na fila e é entregue quando eles voltam.
+
+## Tecnologias
+
+**API** (`src/`)
+- .NET 10, ASP.NET Core, Entity Framework Core com PostgreSQL
+- Login com JWT e dois perfis (atendente e mecânico), cada um com suas permissões
+- Limite de 5 tentativas de login por minuto por IP
+- Erros no padrão ProblemDetails, com mensagens em português
+- Outbox Pattern para publicar eventos no RabbitMQ sem perder nenhum
+- Documentação interativa da API com Scalar em `/docs` (em desenvolvimento)
+
+**Serviço de recibos** (`services/notifications/`)
+- Java 25, Spring Boot 4, Spring AMQP
+- PDF com OpenPDF e e-mail com Spring Mail
+- Tenta 3 vezes; se continuar falhando, a mensagem vai para uma fila de erro (DLQ)
+- Não manda o mesmo recibo duas vezes se a mensagem chegar repetida
+
+**Painel** (`web/`)
+- React 19, TypeScript, Vite
+- React Router e TanStack Query
+- Cada perfil vê só os botões que pode usar
+- Funciona no celular
+
+**Infraestrutura**
+- Docker e Docker Compose
+- Kubernetes com Kustomize (`k8s/`)
+- GitHub Actions: testes, build e publicação das imagens no GitHub Container Registry
+
+## Rodando com Docker
+
+Precisa só do Docker.
+
+```sh
+docker compose up -d --build
+```
+
+| O quê | Onde |
+| --- | --- |
+| Painel | http://localhost:8080 |
+| E-mails enviados (Mailpit) | http://localhost:8025 |
+| Filas (RabbitMQ) | http://localhost:15672 (usuário `oficina`, senha `oficina`) |
+
+Na tela de login há dois botões para entrar com as contas de demonstração:
+
+| Perfil | E-mail | Senha |
+| --- | --- | --- |
+| Atendente | `atendente@oficina.dev` | `Oficina@123` |
+| Mecânico | `mecanico@oficina.dev` | `Oficina@123` |
+
+## Rodando no Kubernetes
+
+Com um cluster local (Docker Desktop, kind ou minikube):
+
+```sh
+docker compose build
+docker tag gestao-oficina-api:latest gestao-oficina-api:local
+docker tag gestao-oficina-web:latest gestao-oficina-web:local
+docker tag gestao-oficina-notifications:latest gestao-oficina-notifications:local
+
+kubectl apply -k k8s
+kubectl -n oficina port-forward svc/web 8090:8080
+```
+
+O painel fica em http://localhost:8090. A API e o painel rodam com 2 réplicas cada, e todos os serviços têm health checks. Para conferir o fluxo inteiro, existe o `k8s/smoke-test.sh`: ele abre uma OS, conclui e espera o recibo chegar no Mailpit. É o mesmo teste que o GitHub Actions roda no cluster kind.
+
+## Desenvolvendo
+
+Precisa do .NET 10, do Node.js 24 e do Docker.
+
+```sh
+docker compose up -d db rabbitmq mailpit notifications
+
+dotnet run --project src/Oficina.Api --launch-profile http
+
+cd web
+npm install
+npm run dev
+```
+
+O painel abre em http://localhost:5173 e a documentação da API em http://localhost:5080/docs.
+
+## Testes
+
+```sh
+dotnet test
+
+cd web
+npm test
+npm run lint
+
+docker build services/notifications
+```
+
+- **API e domínio:** 53 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
+- **Painel:** 32 testes com Vitest e Testing Library.
+- **Serviço Java:** 12 testes, que rodam dentro do build da imagem.
+
+## Pastas
+
+```
+src/
+├── Oficina.Domain/          regras do negócio (OS, peças, clientes, veículos)
+├── Oficina.Infrastructure/  banco, migrações, outbox e RabbitMQ
+└── Oficina.Api/             controllers, login e tratamento de erros
+tests/                       testes de domínio e de integração da API
+services/notifications/      serviço Java de recibos
+web/                         painel React
+k8s/                         manifestos do Kubernetes e smoke test
+.github/workflows/           CI e teste no Kubernetes
+```
