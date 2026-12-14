@@ -82,6 +82,8 @@ docker compose up -d --build
 | E-mails enviados (Mailpit) | http://localhost:8025 |
 | Filas (RabbitMQ) | http://localhost:15672 (usuário `oficina`, senha `oficina`) |
 
+Na primeira vez, o sistema já sobe com uma oficina de exemplo: 10 clientes, 12 carros, 12 peças (algumas acabando) e 26 ordens de serviço em todas as situações. Assim dá para sair clicando sem cadastrar nada.
+
 Na tela de login há dois botões para entrar com as contas de demonstração:
 
 | Perfil | E-mail | Senha |
@@ -133,7 +135,7 @@ npm run lint
 docker build services/notifications
 ```
 
-- **API e domínio:** 53 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
+- **API e domínio:** 54 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
 - **Painel:** 32 testes com Vitest e Testing Library.
 - **Serviço Java:** 12 testes, que rodam dentro do build da imagem.
 

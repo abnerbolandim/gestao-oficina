@@ -67,6 +67,7 @@ services:
       Jwt__Key: ${JWT_KEY:-compose-demo-key-troque-em-producao-0123456789}
       Database__MigrateOnStartup: "true"
       Seed__Password: ${SEED_PASSWORD:-Oficina@123}
+      Seed__DemoData: "true"
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
     depends_on:
       db:

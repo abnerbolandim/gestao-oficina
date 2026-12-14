@@ -17,6 +17,7 @@ configMapGenerator:
     literals:
       - RabbitMq__Host=rabbitmq
       - Database__MigrateOnStartup=true
+      - Seed__DemoData=true
       - ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
 secretGenerator:
   - name: oficina-secrets

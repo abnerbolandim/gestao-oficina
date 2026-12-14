@@ -57,6 +57,8 @@ public class OficinaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public string BrokerUri => _broker.GetConnectionString();
 
+    public string DatabaseConnectionString => _database.GetConnectionString();
+
     public async Task<HttpClient> ClientAs(string role)
     {
         var token = await _tokens.GetOrAdd(role, Login);

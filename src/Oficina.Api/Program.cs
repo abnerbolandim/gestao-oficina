@@ -59,6 +59,9 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 
         if (app.Configuration["Seed:Password"] is { Length: > 0 } seedPassword)
             await DevelopmentSeeder.SeedUsersAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(), seedPassword);
+
+        if (app.Configuration.GetValue<bool>("Seed:DemoData"))
+            await DemoDataSeeder.SeedAsync(db);
     }
     finally
     {
