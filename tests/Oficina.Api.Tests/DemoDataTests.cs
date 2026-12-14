@@ -31,7 +31,7 @@ public class DemoDataTests(OficinaApiFactory factory)
 
             Assert.Equal(10, await db.Customers.CountAsync(Ct));
             Assert.Equal(12, await db.Vehicles.CountAsync(Ct));
-            Assert.Equal(26, await db.ServiceOrders.CountAsync(Ct));
+            Assert.Equal(34, await db.ServiceOrders.CountAsync(Ct));
 
             var statuses = await db.ServiceOrders.GroupBy(o => o.Status).Select(g => g.Key).ToListAsync(Ct);
             Assert.Equal(Enum.GetValues<ServiceOrderStatus>().Order(), statuses.Order());

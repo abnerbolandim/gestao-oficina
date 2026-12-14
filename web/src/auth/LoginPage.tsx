@@ -20,7 +20,7 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
-  const from = (location.state as { from?: string } | null)?.from ?? '/ordens'
+  const from = (location.state as { from?: string } | null)?.from ?? '/resumo'
 
   if (session) return <Navigate to={from} replace />
 

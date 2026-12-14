@@ -104,3 +104,21 @@ export type PartInput = {
   price: number
   stock: number
 }
+
+export type WeeklyRevenue = {
+  weekStart: string
+  revenue: number
+  orders: number
+}
+
+export type Dashboard = {
+  revenueThisMonth: number
+  revenueLastMonth: number
+  doneThisMonth: number
+  averageTicket: number
+  open: number
+  inProgress: number
+  weeks: WeeklyRevenue[]
+  lowStock: Part[]
+  waiting: ServiceOrderSummary[]
+}

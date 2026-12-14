@@ -13,11 +13,15 @@ São três aplicações conversando entre si:
 
 Tudo sobe com um comando no Docker Compose e também roda no Kubernetes. O GitHub Actions testa as três a cada push e sobe a oficina inteira num cluster kind para conferir o fluxo de ponta a ponta.
 
-![Lista de ordens de serviço](docs/screenshots/ordens.png)
+O painel abre num resumo do mês: faturamento, ticket médio, faturamento por semana, carros esperando e peças acabando.
 
-| Ordem de serviço | Estoque de peças |
+![Resumo da oficina com números do mês e gráfico por semana](docs/screenshots/resumo.png)
+
+| Ordens de serviço | Uma OS por dentro |
 | --- | --- |
-| ![Detalhe de uma OS com serviços, peças e total](docs/screenshots/ordem.png) | ![Lista de peças com aviso de estoque baixo](docs/screenshots/pecas.png) |
+| ![Lista de ordens de serviço](docs/screenshots/ordens.png) | ![Detalhe de uma OS com serviços, peças e total](docs/screenshots/ordem.png) |
+
+![Lista de peças com aviso de estoque baixo](docs/screenshots/pecas.png)
 
 O recibo que chega para o cliente (visto no Mailpit):
 
@@ -82,7 +86,7 @@ docker compose up -d --build
 | E-mails enviados (Mailpit) | http://localhost:8025 |
 | Filas (RabbitMQ) | http://localhost:15672 (usuário `oficina`, senha `oficina`) |
 
-Na primeira vez, o sistema já sobe com uma oficina de exemplo: 10 clientes, 12 carros, 12 peças (algumas acabando) e 26 ordens de serviço em todas as situações. Assim dá para sair clicando sem cadastrar nada.
+Na primeira vez, o sistema já sobe com uma oficina de exemplo: 10 clientes, 12 carros, 12 peças (algumas acabando) e 34 ordens de serviço em todas as situações, espalhadas pelas últimas 8 semanas. Assim dá para sair clicando sem cadastrar nada.
 
 Na tela de login há dois botões para entrar com as contas de demonstração:
 
@@ -135,8 +139,8 @@ npm run lint
 docker build services/notifications
 ```
 
-- **API e domínio:** 54 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
-- **Painel:** 32 testes com Vitest e Testing Library.
+- **API e domínio:** 56 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
+- **Painel:** 37 testes com Vitest e Testing Library.
 - **Serviço Java:** 12 testes, que rodam dentro do build da imagem.
 
 ## Pastas

@@ -16,13 +16,12 @@ const order: ServiceOrderSummary = {
 const page = (items: ServiceOrderSummary[]) => ({ items, page: 1, pageSize: 20, total: items.length })
 
 describe('orders page', () => {
-  it('opens on the orders list after login', async () => {
+  it('lists the orders with status and total', async () => {
     signIn('atendente')
     fakeApi(() => ({ status: 200, body: page([order]) }))
-    const { router } = renderApp('/')
+    renderApp('/ordens')
 
     const row = (await screen.findByText('#11')).closest('tr')!
-    expect(router.state.location.pathname).toBe('/ordens')
     expect(within(row).getByText('Em andamento')).toBeInTheDocument()
     expect(within(row).getByText('R$ 251,60')).toBeInTheDocument()
   })

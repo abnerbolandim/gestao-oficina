@@ -47,7 +47,7 @@ public static class DemoDataSeeder
         ("Filtro de óleo", "FILTRO-OLEO", 35.50m, 30),
         ("Filtro de ar", "FILTRO-AR", 48.00m, 20),
         ("Pastilha de freio dianteira", "PAST-FREIO-D", 159.90m, 16),
-        ("Disco de freio", "DISCO-FREIO", 219.00m, 8),
+        ("Disco de freio", "DISCO-FREIO", 219.00m, 10),
         ("Vela de ignição", "VELA-IGN", 29.90m, 40),
         ("Fluido de freio DOT4", "FLUIDO-DOT4", 39.90m, 12),
         ("Palheta do limpador", "PALHETA", 54.90m, 10),
@@ -103,7 +103,7 @@ public static class DemoDataSeeder
             Backdate(db, entity, nameof(Entity.CreatedAt), now.AddDays(-60));
         await db.SaveChangesAsync(ct);
 
-        const int orders = 26;
+        const int orders = 34;
         for (var i = 0; i < orders; i++)
         {
             var job = Jobs[i % Jobs.Length];
@@ -113,8 +113,8 @@ public static class DemoDataSeeder
             db.ServiceOrders.Add(order);
             Backdate(db, order, nameof(Entity.CreatedAt), opened);
 
-            var stage = orders - i;
-            if (stage <= 3)
+            var fromEnd = orders - i;
+            if (fromEnd is 1 or 3 or 6)
             {
                 await db.SaveChangesAsync(ct);
                 continue;
@@ -125,7 +125,7 @@ public static class DemoDataSeeder
             foreach (var (sku, quantity) in job.Parts)
                 db.Add(order.AddPart(parts.Single(p => p.Sku == sku), quantity));
 
-            if (i is 5 or 14)
+            if (i is 5 or 17)
             {
                 order.Cancel(parts);
                 Backdate(db, order, nameof(ServiceOrder.FinishedAt), opened.AddHours(2));
@@ -134,7 +134,7 @@ public static class DemoDataSeeder
             {
                 order.Start();
                 Backdate(db, order, nameof(ServiceOrder.StartedAt), opened.AddHours(1));
-                if (stage > 6)
+                if (fromEnd is not (2 or 5 or 9))
                 {
                     order.Complete();
                     Backdate(db, order, nameof(ServiceOrder.FinishedAt), opened.AddHours(5));

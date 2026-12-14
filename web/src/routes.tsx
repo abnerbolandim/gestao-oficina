@@ -2,6 +2,7 @@ import { Navigate, type RouteObject } from 'react-router'
 import { LoginPage } from './auth/LoginPage'
 import { RequireAuth } from './auth/RequireAuth'
 import { CustomersPage } from './customers/CustomersPage'
+import { DashboardPage } from './dashboard/DashboardPage'
 import { AppLayout } from './layout/AppLayout'
 import { OrderPage } from './orders/OrderPage'
 import { OrdersPage } from './orders/OrdersPage'
@@ -16,7 +17,8 @@ export const routes: RouteObject[] = [
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <Navigate to="/ordens" replace /> },
+          { index: true, element: <Navigate to="/resumo" replace /> },
+          { path: 'resumo', element: <DashboardPage /> },
           { path: 'ordens', element: <OrdersPage /> },
           { path: 'ordens/:id', element: <OrderPage /> },
           { path: 'clientes', element: <CustomersPage /> },
