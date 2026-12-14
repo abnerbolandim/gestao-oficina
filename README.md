@@ -11,7 +11,7 @@ São três aplicações conversando entre si:
 - **Serviço em Java (Spring Boot)** que gera o PDF e manda o e-mail
 - **Painel em React + TypeScript** usado pela oficina
 
-Tudo sobe com um comando no Docker Compose e também roda no Kubernetes. O GitHub Actions testa as três a cada push e sobe a oficina inteira num cluster kind para conferir o fluxo de ponta a ponta.
+Tudo sobe com um comando no Docker Compose e também roda no Kubernetes. O GitHub Actions testa as três a cada push, roda os testes no navegador e sobe a oficina inteira num cluster kind para conferir o fluxo de ponta a ponta.
 
 O painel abre num resumo do mês: faturamento, ticket médio, faturamento por semana, carros esperando e peças acabando.
 
@@ -142,6 +142,7 @@ docker build services/notifications
 - **API e domínio:** 56 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
 - **Painel:** 37 testes com Vitest e Testing Library.
 - **Serviço Java:** 12 testes, que rodam dentro do build da imagem.
+- **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.
 
 ## Pastas
 

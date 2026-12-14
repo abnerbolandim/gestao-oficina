@@ -18,3 +18,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+test-results
+playwright-report
+e2e/.sessions
