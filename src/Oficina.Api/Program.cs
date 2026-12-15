@@ -35,6 +35,8 @@ builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document,
     return Task.CompletedTask;
 }));
 builder.Services.AddHealthChecks().AddDbContextCheck<OficinaDbContext>("database");
+builder.Services.AddHttpClient(nameof(NotificationsWaker), client => client.Timeout = TimeSpan.FromMinutes(2));
+builder.Services.AddHostedService<NotificationsWaker>();
 
 var app = builder.Build();
 
@@ -78,6 +80,7 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 app.MapControllers();
 app.MapHealthChecks("/health").AllowAnonymous();
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
+app.MapHealthChecks("/api/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
 
 app.Run();
 

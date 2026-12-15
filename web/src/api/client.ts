@@ -37,6 +37,14 @@ export function setUnauthorizedHandler(handler: () => void) {
   onUnauthorized = handler
 }
 
+export function wakeServer() {
+  fetch('/api/health/live').catch(() => {})
+}
+
+export function isServerAsleep(error: unknown) {
+  return error instanceof ApiError && (error.status === 0 || error.status >= 502)
+}
+
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'

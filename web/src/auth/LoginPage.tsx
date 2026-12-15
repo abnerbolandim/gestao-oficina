@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { ApiError } from '../api/client'
+import { ApiError, isServerAsleep, wakeServer } from '../api/client'
 import { Logo } from '../layout/Logo'
 import { useAuth } from './context'
 
@@ -11,6 +11,12 @@ const demoAccounts = [
 
 const demoPassword = 'Oficina@123'
 
+const slowAfterMs = 3_000
+const retryEveryMs = 3_000
+const giveUpAfterMs = 90_000
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
 export function LoginPage() {
   const { session, login } = useAuth()
   const navigate = useNavigate()
@@ -19,6 +25,11 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const [waking, setWaking] = useState(false)
+
+  useEffect(() => {
+    wakeServer()
+  }, [])
 
   const from = (location.state as { from?: string } | null)?.from ?? '/resumo'
 
@@ -28,12 +39,26 @@ export function LoginPage() {
     event.preventDefault()
     setError(null)
     setPending(true)
+    const startedAt = Date.now()
+    const slow = setTimeout(() => setWaking(true), slowAfterMs)
     try {
-      await login(email.trim(), password)
+      for (;;) {
+        try {
+          await login(email.trim(), password)
+          break
+        } catch (err) {
+          if (!isServerAsleep(err) || Date.now() - startedAt > giveUpAfterMs) throw err
+          setWaking(true)
+          await wait(retryEveryMs)
+        }
+      }
       navigate(from, { replace: true })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Não foi possível entrar.')
       setPending(false)
+    } finally {
+      clearTimeout(slow)
+      setWaking(false)
     }
   }
 
@@ -80,8 +105,15 @@ export function LoginPage() {
             </p>
           )}
 
+          {waking && (
+            <p role="status" className="form-note">
+              Acordando o servidor… Esta demonstração roda num plano gratuito que desliga quando ninguém usa, então
+              o primeiro acesso pode levar até 1 minuto.
+            </p>
+          )}
+
           <button type="submit" className="button primary" disabled={pending}>
-            {pending ? 'Entrando…' : 'Entrar'}
+            {pending ? (waking ? 'Acordando o servidor…' : 'Entrando…') : 'Entrar'}
           </button>
         </form>
 
