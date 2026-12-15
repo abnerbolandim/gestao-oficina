@@ -26,8 +26,11 @@ spec:
         app: rabbitmq
     spec:
       enableServiceLinks: false
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
         runAsUser: 100
         runAsGroup: 101
         fsGroup: 101

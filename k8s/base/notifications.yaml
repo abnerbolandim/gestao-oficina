@@ -25,8 +25,11 @@ spec:
         app: notifications
     spec:
       enableServiceLinks: false
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
         runAsUser: 100
         runAsGroup: 101
         fsGroup: 101
@@ -76,12 +79,17 @@ spec:
               memory: 512Mi
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
           volumeMounts:
             - name: receipts
               mountPath: /receipts
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: receipts
           persistentVolumeClaim:
             claimName: receipts
+        - name: tmp
+          emptyDir: {}
