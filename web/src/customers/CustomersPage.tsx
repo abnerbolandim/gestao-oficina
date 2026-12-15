@@ -58,7 +58,7 @@ export function CustomersPage() {
         ) : data.items.length === 0 ? (
           <p className="empty">{term ? `Nenhum cliente encontrado para “${term}”.` : 'Nenhum cliente cadastrado ainda.'}</p>
         ) : (
-          <table className="table">
+          <table className="table cards">
             <thead>
               <tr>
                 <th scope="col">Nome</th>
@@ -76,9 +76,9 @@ export function CustomersPage() {
               {data.items.map((customer) => (
                 <tr key={customer.id}>
                   <td className="strong">{customer.name}</td>
-                  <td className="mono">{formatCpf(customer.cpf)}</td>
-                  <td className="mono">{formatPhone(customer.phone)}</td>
-                  <td>{customer.email ?? <span className="muted">—</span>}</td>
+                  <td className="mono" data-label="CPF">{formatCpf(customer.cpf)}</td>
+                  <td className="mono" data-label="Telefone">{formatPhone(customer.phone)}</td>
+                  <td data-label="E-mail">{customer.email ?? <span className="muted">—</span>}</td>
                   {canEdit && (
                     <td className="actions">
                       <button

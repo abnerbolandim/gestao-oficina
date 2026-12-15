@@ -78,7 +78,7 @@ export function OrdersPage() {
         ) : data.items.length === 0 ? (
           <p className="empty">Nenhuma ordem por aqui.</p>
         ) : (
-          <table className="table">
+          <table className="table cards">
             <thead>
               <tr>
                 <th scope="col">OS</th>
@@ -99,15 +99,15 @@ export function OrdersPage() {
                       #{order.number}
                     </Link>
                   </td>
-                  <td>
+                  <td data-label="Placa">
                     <span className="plate">{order.plate}</span>
                   </td>
-                  <td>{order.customerName}</td>
-                  <td>
+                  <td data-label="Cliente">{order.customerName}</td>
+                  <td data-label="Situação">
                     <StatusBadge status={order.status} />
                   </td>
-                  <td className="num mono">{formatMoney(order.total)}</td>
-                  <td className="mono muted">{formatDateTime(order.createdAt)}</td>
+                  <td className="num mono" data-label="Total">{formatMoney(order.total)}</td>
+                  <td className="mono muted" data-label="Aberta em">{formatDateTime(order.createdAt)}</td>
                 </tr>
               ))}
             </tbody>

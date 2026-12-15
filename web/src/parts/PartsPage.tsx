@@ -83,7 +83,7 @@ export function PartsPage() {
                 : 'Nenhuma peça cadastrada ainda.'}
           </p>
         ) : (
-          <table className="table">
+          <table className="table cards">
             <thead>
               <tr>
                 <th scope="col">Peça</th>
@@ -105,9 +105,9 @@ export function PartsPage() {
               {data.items.map((part) => (
                 <tr key={part.id}>
                   <td className="strong">{part.name}</td>
-                  <td className="mono">{part.sku}</td>
-                  <td className="num">{formatMoney(part.price)}</td>
-                  <td className="num">
+                  <td className="mono" data-label="Código">{part.sku}</td>
+                  <td className="num" data-label="Preço">{formatMoney(part.price)}</td>
+                  <td className="num" data-label="Estoque">
                     {part.stock <= lowStockLimit && (
                       <span className={`badge ${part.stock === 0 ? 'badge-empty' : 'badge-low'}`}>
                         {part.stock === 0 ? 'Acabou' : 'Baixo'}

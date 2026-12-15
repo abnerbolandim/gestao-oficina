@@ -58,7 +58,7 @@ export function VehiclesPage() {
         ) : data.items.length === 0 ? (
           <p className="empty">{term ? `Nenhum veículo encontrado para “${term}”.` : 'Nenhum veículo cadastrado ainda.'}</p>
         ) : (
-          <table className="table">
+          <table className="table cards">
             <thead>
               <tr>
                 <th scope="col">Placa</th>
@@ -80,11 +80,11 @@ export function VehiclesPage() {
                       {vehicle.plate}
                     </Link>
                   </td>
-                  <td className="strong">
+                  <td className="strong" data-label="Veículo">
                     {vehicle.brand} {vehicle.model}
                   </td>
-                  <td className="mono">{vehicle.year}</td>
-                  <td>{vehicle.customerName}</td>
+                  <td className="mono" data-label="Ano">{vehicle.year}</td>
+                  <td data-label="Dono">{vehicle.customerName}</td>
                   {canEdit && (
                     <td className="actions">
                       <button
