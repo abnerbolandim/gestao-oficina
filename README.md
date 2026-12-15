@@ -115,6 +115,10 @@ A demo é pública e a senha está aqui no README, então o projeto foi pensado 
 - O painel e a API mandam cabeçalhos de segurança: Content-Security-Policy, X-Frame-Options, nosniff e Referrer-Policy. As respostas da API não ficam guardadas em cache.
 - No ar, a API só conversa com o PostgreSQL depois de conferir o certificado do servidor, e a fila e o e-mail usam TLS obrigatório.
 
+**Nos containers**
+- No Docker Compose e no Kubernetes, a API, o painel e o serviço Java rodam sem root, com o disco só de leitura e sem as permissões extras do Linux.
+- No Docker Compose, as portas abrem só para o próprio computador (`127.0.0.1`), e não para a rede.
+
 **Dados da demo**
 - Toda vez que a API liga no ar, os dados voltam para os da oficina de exemplo, numa transação só. Os logins continuam.
 - Os recibos vão para uma caixa de e-mail de teste e nunca para um endereço de verdade.

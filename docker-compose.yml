@@ -1,12 +1,14 @@
 services:
   db:
+    security_opt:
+      - no-new-privileges:true
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: oficina
       POSTGRES_USER: oficina
       POSTGRES_PASSWORD: oficina
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
@@ -16,13 +18,15 @@ services:
       retries: 10
 
   rabbitmq:
+    security_opt:
+      - no-new-privileges:true
     image: rabbitmq:4-management-alpine
     environment:
       RABBITMQ_DEFAULT_USER: oficina
       RABBITMQ_DEFAULT_PASS: oficina
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
@@ -32,19 +36,30 @@ services:
       retries: 10
 
   mailpit:
+    security_opt:
+      - no-new-privileges:true
     image: axllent/mailpit:v1.35
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
 
   dashboard:
+    security_opt:
+      - no-new-privileges:true
     image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6
     environment:
       ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
     ports:
-      - "18888:18888"
+      - "127.0.0.1:18888:18888"
 
   notifications:
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     build: ./services/notifications
     environment:
       RABBITMQ_HOST: rabbitmq
@@ -57,7 +72,7 @@ services:
       MANAGEMENT_OTLP_METRICS_EXPORT_URL: http://dashboard:18890/v1/metrics
       MANAGEMENT_OTLP_METRICS_EXPORT_STEP: 15s
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     volumes:
       - receipts:/receipts
     depends_on:
@@ -67,6 +82,13 @@ services:
         condition: service_started
 
   api:
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     build:
       context: .
       dockerfile: src/Oficina.Api/Dockerfile
@@ -89,9 +111,17 @@ services:
         condition: service_healthy
 
   web:
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /etc/nginx/conf.d:uid=101,gid=101
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     build: ./web
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       api:
         condition: service_healthy
