@@ -257,6 +257,25 @@ html {
   line-height: 1.45;
 }
 
+.wake-notice {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 3;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 6px 20px rgb(31 41 51 / 0.2);
+  animation: fade-in 200ms var(--ease-out);
+}
+
 .form-actions {
   display: flex;
   flex-wrap: wrap;

@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/context'
 import { roleLabels } from '../auth/session'
 import { Logo } from './Logo'
+import { ServerWakeNotice } from './ServerWakeNotice'
 
 const links = [
   { to: '/resumo', label: 'Resumo' },
@@ -45,6 +46,7 @@ export function AppLayout() {
       <main className="content">
         <Outlet />
       </main>
+      <ServerWakeNotice />
     </div>
   )
 }
