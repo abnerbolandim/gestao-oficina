@@ -7,6 +7,7 @@ import { Modal } from '../ui/Modal'
 import { agendaDays, useAgenda, useCancelAppointment, useCarArrived } from './api'
 import { AppointmentForm } from './AppointmentForm'
 import { addDays, formatDay, formatShortDay, isSunday, shopDay, shopTime } from './dates'
+import { PageTitle } from '../layout/PageTitle'
 
 const statusLabels: Record<AppointmentStatus, string> = {
   Scheduled: 'Marcado',
@@ -25,6 +26,7 @@ export function AgendaPage() {
 
   return (
     <>
+      <PageTitle text="Agenda" />
       <header className="page-header">
         <div>
           <h1>Agenda</h1>

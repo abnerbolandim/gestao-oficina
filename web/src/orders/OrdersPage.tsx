@@ -10,6 +10,7 @@ import { pageSize, useOrders } from './api'
 import { NewOrderForm } from './NewOrderForm'
 import { statusLabels } from './status'
 import { StatusBadge } from './StatusBadge'
+import { PageTitle } from '../layout/PageTitle'
 
 const filters: (ServiceOrderStatus | null)[] = [null, 'Open', 'InProgress', 'Done', 'Cancelled']
 
@@ -26,6 +27,7 @@ export function OrdersPage() {
 
   return (
     <>
+      <PageTitle text="Ordens de serviço" />
       <header className="page-header">
         <div>
           <h1>Ordens de serviço</h1>

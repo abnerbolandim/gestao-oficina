@@ -5,6 +5,7 @@ import { formatDateTime, formatMoney } from '../ui/money'
 import { useDashboard } from './api'
 import { plural } from './format'
 import { WeeklyChart } from './WeeklyChart'
+import { PageTitle } from '../layout/PageTitle'
 
 export function DashboardPage() {
   const { session } = useAuth()
@@ -13,6 +14,7 @@ export function DashboardPage() {
 
   return (
     <>
+      <PageTitle text="Resumo" />
       <header className="page-header">
         <div>
           <h1>Resumo</h1>

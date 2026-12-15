@@ -4,6 +4,7 @@ import { plural } from '../dashboard/format'
 import { StatusBadge } from '../orders/StatusBadge'
 import { formatDate, formatMoney } from '../ui/money'
 import { useVehicleHistory } from './useVehicle'
+import { PageTitle } from '../layout/PageTitle'
 
 export function VehiclePage() {
   const { id = '' } = useParams()
@@ -27,6 +28,7 @@ function History({ history }: { history: VehicleHistory }) {
       <Link to="/veiculos" className="back">
         ← Veículos
       </Link>
+      <PageTitle text={`${vehicle.plate} · ${vehicle.brand} ${vehicle.model}`} />
       <header className="page-header">
         <div>
           <h1>

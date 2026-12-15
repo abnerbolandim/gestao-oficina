@@ -7,6 +7,7 @@ import { Pagination } from '../ui/Pagination'
 import { useDebounced } from '../ui/useDebounced'
 import { pageSize, useVehicles } from './api'
 import { VehicleForm } from './VehicleForm'
+import { PageTitle } from '../layout/PageTitle'
 
 type Editing = { mode: 'new' } | { mode: 'edit'; vehicle: Vehicle } | null
 
@@ -21,6 +22,7 @@ export function VehiclesPage() {
 
   return (
     <>
+      <PageTitle text="Veículos" />
       <header className="page-header">
         <div>
           <h1>Veículos</h1>

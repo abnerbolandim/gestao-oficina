@@ -8,6 +8,7 @@ import { useDebounced } from '../ui/useDebounced'
 import { lowStockLimit, pageSize, useParts } from './api'
 import { PartForm } from './PartForm'
 import { RestockForm } from './RestockForm'
+import { PageTitle } from '../layout/PageTitle'
 
 type Editing = { mode: 'new' } | { mode: 'edit'; part: Part } | { mode: 'restock'; part: Part } | null
 
@@ -25,6 +26,7 @@ export function PartsPage() {
 
   return (
     <>
+      <PageTitle text="Estoque de peças" />
       <header className="page-header">
         <div>
           <h1>Estoque de peças</h1>

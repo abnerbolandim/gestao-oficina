@@ -7,6 +7,7 @@ import { Pagination } from '../ui/Pagination'
 import { useDebounced } from '../ui/useDebounced'
 import { pageSize, useCustomers } from './api'
 import { CustomerForm } from './CustomerForm'
+import { PageTitle } from '../layout/PageTitle'
 
 type Editing = { mode: 'new' } | { mode: 'edit'; customer: Customer } | null
 
@@ -21,6 +22,7 @@ export function CustomersPage() {
 
   return (
     <>
+      <PageTitle text="Clientes" />
       <header className="page-header">
         <div>
           <h1>Clientes</h1>

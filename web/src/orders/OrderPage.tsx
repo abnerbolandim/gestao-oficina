@@ -7,6 +7,7 @@ import { formatDateTime, formatMoney } from '../ui/money'
 import { useVehicle } from '../vehicles/useVehicle'
 import { useChangeOrder, useOrder, type OrderChange } from './api'
 import { StatusBadge } from './StatusBadge'
+import { PageTitle } from '../layout/PageTitle'
 
 export function OrderPage() {
   const { id = '' } = useParams()
@@ -42,6 +43,7 @@ function OrderDetail({ order }: { order: ServiceOrder }) {
       <Link to="/ordens" className="back">
         ← Ordens de serviço
       </Link>
+      <PageTitle text={`OS #${order.number}`} />
       <header className="page-header">
         <div>
           <h1>

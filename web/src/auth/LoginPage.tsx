@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError, isServerAsleep, wakeServer } from '../api/client'
 import { Logo } from '../layout/Logo'
+import { PageTitle } from '../layout/PageTitle'
 import { useAuth } from './context'
 
 const demoAccounts = [
@@ -71,6 +72,7 @@ export function LoginPage() {
   return (
     <main className="login">
       <section className="login-card" aria-labelledby="login-title">
+        <PageTitle text="Entrar" />
         <Logo />
         <h1 id="login-title">Entrar no painel</h1>
         <p className="muted">Use sua conta da oficina para continuar.</p>
