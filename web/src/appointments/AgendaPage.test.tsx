@@ -166,4 +166,14 @@ describe('agenda page', () => {
       expect(calls.some((call) => call.method === 'POST' && call.path === '/appointments/a1/cancel')).toBe(true),
     )
   })
+
+  it('highlights the arrival button only for cars due today', async () => {
+    signIn('atendente')
+    const dueToday: Appointment = { ...booked, id: 'a3', startsAt: `${today}T13:00:00Z`, plate: 'DUE1A23' }
+    fakeApi(() => ({ status: 200, body: [dueToday, booked] }))
+    renderApp('/agenda')
+
+    expect(await screen.findByRole('button', { name: 'Carro chegou: DUE1A23' })).toHaveClass('primary')
+    expect(screen.getByRole('button', { name: 'Carro chegou: ABC1D23' })).toHaveClass('ghost')
+  })
 })

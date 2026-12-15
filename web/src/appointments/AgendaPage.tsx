@@ -93,7 +93,7 @@ export function AgendaPage() {
                 ) : (
                   <ul className="agenda-list">
                     {items.map((appointment) => (
-                      <AgendaRow key={appointment.id} appointment={appointment} canBook={canBook} />
+                      <AgendaRow key={appointment.id} appointment={appointment} canBook={canBook} due={day <= today} />
                     ))}
                   </ul>
                 )}
@@ -118,7 +118,7 @@ export function AgendaPage() {
   )
 }
 
-function AgendaRow({ appointment, canBook }: { appointment: Appointment; canBook: boolean }) {
+function AgendaRow({ appointment, canBook, due }: { appointment: Appointment; canBook: boolean; due: boolean }) {
   const navigate = useNavigate()
   const arrived = useCarArrived()
   const cancel = useCancelAppointment()
@@ -187,7 +187,7 @@ function AgendaRow({ appointment, canBook }: { appointment: Appointment; canBook
             </button>
             <button
               type="button"
-              className="button primary small"
+              className={`button small ${due ? 'primary' : 'ghost'}`}
               aria-label={`Carro chegou: ${appointment.plate}`}
               disabled={arrived.isPending}
               onClick={() => arrived.mutate(appointment.id, { onSuccess: (order) => navigate(`/ordens/${order.id}`) })}
