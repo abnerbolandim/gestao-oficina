@@ -6,7 +6,7 @@ COPY src ./src
 RUN --mount=type=cache,target=/root/.m2 mvn -B package
 
 FROM eclipse-temurin:25-jre-alpine
-RUN addgroup -S app && adduser -S app -G app && mkdir /receipts && chown app:app /receipts
+RUN apk upgrade --no-cache && addgroup -S app && adduser -S app -G app && mkdir /receipts && chown app:app /receipts
 USER app
 WORKDIR /app
 COPY --from=build /src/target/notifications.jar app.jar

@@ -127,6 +127,7 @@ A demo é pública e a senha está aqui no README, então o projeto foi pensado 
 - Nenhuma senha de produção no código. Elas ficam nas variáveis de ambiente da hospedagem.
 - O CodeQL procura falhas de segurança no C#, no TypeScript, no Java e nos workflows a cada push.
 - O Dependabot abre um pedido de atualização toda semana quando sai versão nova de algum pacote.
+- O Trivy confere as imagens Docker no CI. Se alguma tiver falha alta ou crítica que já tenha correção, ela não é publicada.
 - As GitHub Actions de terceiros ficam presas pelo hash do commit, para ninguém trocar o código delas por baixo dos panos.
 
 ## Rodando com Docker

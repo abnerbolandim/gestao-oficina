@@ -75,6 +75,16 @@ jobs:
       - name: Run the browser tests
         run: npx playwright test
         working-directory: web
+      - name: Scan the images for known vulnerabilities
+        run: |
+          status=0
+          for image in api web notifications; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+              aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+              image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+              "gestao-oficina-$image" || status=1
+          done
+          exit $status
       - name: Keep the report
         if: failure()
         uses: actions/upload-artifact@v7
