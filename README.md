@@ -105,7 +105,14 @@ Na tela de login há dois botões para entrar com as contas de demonstração:
 
 ## Rodando no Kubernetes
 
-Com um cluster local (Docker Desktop, kind ou minikube):
+Com um cluster local (Docker Desktop, kind ou minikube), não precisa compilar nada: o Kubernetes baixa as imagens que o GitHub Actions publica no GitHub Container Registry.
+
+```sh
+kubectl apply -k k8s
+kubectl -n oficina port-forward svc/web 8090:8080
+```
+
+Para testar uma mudança no código antes de publicar, use as imagens feitas na sua máquina:
 
 ```sh
 docker compose build
@@ -113,8 +120,7 @@ docker tag gestao-oficina-api:latest gestao-oficina-api:local
 docker tag gestao-oficina-web:latest gestao-oficina-web:local
 docker tag gestao-oficina-notifications:latest gestao-oficina-notifications:local
 
-kubectl apply -k k8s
-kubectl -n oficina port-forward svc/web 8090:8080
+kubectl apply -k k8s/local
 ```
 
 O painel fica em http://localhost:8090. A API e o painel rodam com 2 réplicas cada, e todos os serviços têm health checks. Para conferir o fluxo inteiro, existe o `k8s/smoke-test.sh`: ele abre uma OS, conclui e espera o recibo chegar no Mailpit. É o mesmo teste que o GitHub Actions roda no cluster kind.
@@ -162,6 +168,6 @@ src/
 tests/                       testes de domínio e de integração da API
 services/notifications/      serviço Java de recibos
 web/                         painel React
-k8s/                         manifestos do Kubernetes e smoke test
+k8s/                         Kubernetes: base/ com os manifestos, local/ para imagens da máquina, smoke test
 .github/workflows/           CI e teste no Kubernetes
 ```

@@ -1,37 +1,14 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: oficina
-labels:
-  - pairs:
-      app.kubernetes.io/part-of: gestao-oficina
 resources:
-  - namespace.yaml
-  - postgres.yaml
-  - rabbitmq.yaml
-  - mailpit.yaml
-  - api.yaml
-  - notifications.yaml
-  - web.yaml
-configMapGenerator:
-  - name: api-config
-    literals:
-      - RabbitMq__Host=rabbitmq
-      - Database__MigrateOnStartup=true
-      - Seed__DemoData=true
-      - ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
-secretGenerator:
-  - name: oficina-secrets
-    literals:
-      - db-user=oficina
-      - db-password=oficina
-      - rabbitmq-user=oficina
-      - rabbitmq-password=oficina
-      - jwt-key=k8s-demo-key-troque-em-producao-0123456789
-      - seed-password=Oficina@123
+  - base
 images:
   - name: gestao-oficina-api
-    newTag: local
+    newName: ghcr.io/abnerbolandim/gestao-oficina-api
+    newTag: latest
   - name: gestao-oficina-notifications
-    newTag: local
+    newName: ghcr.io/abnerbolandim/gestao-oficina-notifications
+    newTag: latest
   - name: gestao-oficina-web
-    newTag: local
+    newName: ghcr.io/abnerbolandim/gestao-oficina-web
+    newTag: latest
