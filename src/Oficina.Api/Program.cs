@@ -14,6 +14,7 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddOficinaTelemetry();
+builder.AddOficinaSecurityHeaders();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddControllers()
@@ -40,6 +41,7 @@ builder.Services.AddHostedService<NotificationsWaker>();
 
 var app = builder.Build();
 
+app.UseOficinaSecurityHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseRateLimiter();
