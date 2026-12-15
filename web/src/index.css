@@ -775,6 +775,18 @@ html {
     overflow-x: auto;
   }
 
+  .sidebar nav ul.more {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+
+  .sidebar nav ul.past {
+    mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+  }
+
+  .sidebar nav ul.past.more {
+    mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  }
+
   .user {
     grid-column: 2;
     grid-row: 1;

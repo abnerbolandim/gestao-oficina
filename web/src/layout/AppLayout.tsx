@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/context'
 import { roleLabels } from '../auth/session'
 import { Logo } from './Logo'
@@ -15,13 +16,38 @@ const links = [
 
 export function AppLayout() {
   const { session, logout } = useAuth()
+  const { pathname } = useLocation()
+  const menu = useRef<HTMLUListElement>(null)
+
+  function markHiddenItems() {
+    const list = menu.current
+    if (!list) return
+    list.classList.toggle('more', list.scrollLeft + list.clientWidth < list.scrollWidth - 1)
+    list.classList.toggle('past', list.scrollLeft > 1)
+  }
+
+  useEffect(() => {
+    const list = menu.current
+    const active = list?.querySelector('.active')
+    if (list && active && list.scrollWidth > list.clientWidth) {
+      const box = list.getBoundingClientRect()
+      const item = active.getBoundingClientRect()
+      list.scrollLeft += item.left - box.left - (box.width - item.width) / 2
+    }
+    markHiddenItems()
+  }, [pathname])
+
+  useEffect(() => {
+    window.addEventListener('resize', markHiddenItems)
+    return () => window.removeEventListener('resize', markHiddenItems)
+  }, [])
 
   return (
     <div className="shell">
       <aside className="sidebar">
         <Logo />
         <nav aria-label="Menu principal">
-          <ul>
+          <ul ref={menu} onScroll={markHiddenItems}>
             {links.map((link) => (
               <li key={link.to}>
                 <NavLink to={link.to} className="nav-link">
