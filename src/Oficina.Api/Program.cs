@@ -35,7 +35,7 @@ builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document,
     return Task.CompletedTask;
 }));
 builder.Services.AddHealthChecks().AddDbContextCheck<OficinaDbContext>("database");
-builder.Services.AddHttpClient(nameof(NotificationsWaker), client => client.Timeout = TimeSpan.FromMinutes(2));
+builder.Services.AddHttpClient(nameof(NotificationsWaker), client => client.Timeout = TimeSpan.FromMinutes(3));
 builder.Services.AddHostedService<NotificationsWaker>();
 
 var app = builder.Build();
