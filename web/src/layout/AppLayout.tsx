@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useAuth } from '../auth/context'
 import { roleLabels } from '../auth/session'
 import { Logo } from './Logo'
@@ -18,6 +18,8 @@ export function AppLayout() {
   const { session, logout } = useAuth()
   const { pathname } = useLocation()
   const menu = useRef<HTMLUListElement>(null)
+  const content = useRef<HTMLElement>(null)
+  const shownPath = useRef(pathname)
 
   function markHiddenItems() {
     const list = menu.current
@@ -38,12 +40,21 @@ export function AppLayout() {
   }, [pathname])
 
   useEffect(() => {
+    if (shownPath.current === pathname) return
+    shownPath.current = pathname
+    content.current?.focus({ preventScroll: true })
+  }, [pathname])
+
+  useEffect(() => {
     window.addEventListener('resize', markHiddenItems)
     return () => window.removeEventListener('resize', markHiddenItems)
   }, [])
 
   return (
     <div className="shell">
+      <a href="#conteudo" className="skip-link">
+        Pular para o conteúdo
+      </a>
       <aside className="sidebar">
         <Logo />
         <nav aria-label="Menu principal">
@@ -69,10 +80,11 @@ export function AppLayout() {
           </div>
         )}
       </aside>
-      <main className="content">
+      <main id="conteudo" className="content" ref={content} tabIndex={-1}>
         <Outlet />
       </main>
       <ServerWakeNotice />
+      <ScrollRestoration />
     </div>
   )
 }
