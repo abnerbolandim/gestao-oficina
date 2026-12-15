@@ -23,6 +23,10 @@ O painel abre num resumo do mês: faturamento, ticket médio, faturamento por se
 
 ![Lista de peças com aviso de estoque baixo](docs/screenshots/pecas.png)
 
+A agenda mostra os carros marcados na semana. O horário vai de meia em meia hora (seg. a sex. das 8h às 17h, sáb. até 12h), cabem 2 carros por horário, e quando o carro chega a atendente transforma o agendamento em OS com um clique.
+
+![Agenda da semana com os carros marcados por dia](docs/screenshots/agenda.png)
+
 Cada carro tem o seu histórico: quantas vezes veio, quanto já gastou e o que foi feito em cada OS.
 
 ![Histórico de um carro com as OS, serviços e peças de cada visita](docs/screenshots/historico.png)
@@ -98,7 +102,7 @@ docker compose up -d --build
 | Filas (RabbitMQ) | http://localhost:15672 (usuário `oficina`, senha `oficina`) |
 | Rastreamentos, métricas e logs (Aspire Dashboard) | http://localhost:18888 |
 
-Na primeira vez, o sistema já sobe com uma oficina de exemplo: 10 clientes, 12 carros, 12 peças (algumas acabando) e 34 ordens de serviço em todas as situações, espalhadas pelas últimas 8 semanas. Assim dá para sair clicando sem cadastrar nada.
+Na primeira vez, o sistema já sobe com uma oficina de exemplo: 10 clientes, 12 carros, 12 peças (algumas acabando), 34 ordens de serviço em todas as situações, espalhadas pelas últimas 8 semanas, e 8 carros agendados para os próximos dias. Assim dá para sair clicando sem cadastrar nada.
 
 Na tela de login há dois botões para entrar com as contas de demonstração:
 
@@ -157,8 +161,8 @@ npm run lint
 docker build services/notifications
 ```
 
-- **API e domínio:** 60 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
-- **Painel:** 40 testes com Vitest e Testing Library.
+- **API e domínio:** 79 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
+- **Painel:** 48 testes com Vitest e Testing Library.
 - **Serviço Java:** 14 testes, que rodam dentro do build da imagem.
 - **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.
 

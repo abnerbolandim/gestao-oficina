@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Oficina.Domain;
+using Oficina.Domain.Appointments;
 using Oficina.Domain.Customers;
 using Oficina.Domain.Parts;
 using Oficina.Domain.ServiceOrders;
@@ -10,6 +11,18 @@ namespace Oficina.Infrastructure.Persistence;
 public static class DemoDataSeeder
 {
     private sealed record Job(string Complaint, (string Description, decimal Price)[] Services, (string Sku, int Quantity)[] Parts);
+
+    private static readonly (int Workday, int Vehicle, int Hour, int Minute, string Reason)[] Bookings =
+    [
+        (1, 1, 8, 30, "Revisão dos 60 mil km"),
+        (1, 6, 8, 30, "Barulho na suspensão dianteira"),
+        (1, 9, 14, 0, "Troca de óleo"),
+        (2, 2, 9, 0, "Ar-condicionado não gela"),
+        (2, 10, 15, 30, "Alinhamento e balanceamento"),
+        (3, 7, 10, 30, "Luz da injeção acesa"),
+        (4, 3, 8, 0, "Pastilha de freio chiando"),
+        (5, 11, 11, 0, "Troca dos pneus dianteiros")
+    ];
 
     private static readonly (string Name, string Cpf, string Phone, string? Email)[] Customers =
     [
@@ -143,6 +156,26 @@ public static class DemoDataSeeder
 
             await db.SaveChangesAsync(ct);
         }
+
+        foreach (var booking in Bookings)
+        {
+            var day = Workday(ShopHours.Today(now), booking.Workday);
+            var time = new TimeOnly(booking.Hour, booking.Minute);
+            db.Appointments.Add(new Appointment(vehicles[booking.Vehicle].Id, day, time, booking.Reason, now));
+        }
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static DateOnly Workday(DateOnly today, int ahead)
+    {
+        var day = today;
+        while (ahead > 0)
+        {
+            day = day.AddDays(1);
+            if (day.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))
+                ahead--;
+        }
+        return day;
     }
 
     private static void Backdate(OficinaDbContext db, Entity entity, string property, DateTime value) =>

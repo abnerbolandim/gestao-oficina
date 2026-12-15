@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router'
+import { AgendaPage } from './appointments/AgendaPage'
 import { LoginPage } from './auth/LoginPage'
 import { RequireAuth } from './auth/RequireAuth'
 import { CustomersPage } from './customers/CustomersPage'
@@ -20,6 +21,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <Navigate to="/resumo" replace /> },
           { path: 'resumo', element: <DashboardPage /> },
+          { path: 'agenda', element: <AgendaPage /> },
           { path: 'ordens', element: <OrdersPage /> },
           { path: 'ordens/:id', element: <OrderPage /> },
           { path: 'clientes', element: <CustomersPage /> },

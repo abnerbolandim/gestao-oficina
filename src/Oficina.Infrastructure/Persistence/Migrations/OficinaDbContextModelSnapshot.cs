@@ -21,6 +21,56 @@ namespace Oficina.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Oficina.Domain.Appointments.Appointment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid?>("ServiceOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("service_order_id");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_appointments");
+
+                    b.HasIndex("ServiceOrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_appointments_service_order_id");
+
+                    b.HasIndex("StartsAt")
+                        .HasDatabaseName("ix_appointments_starts_at");
+
+                    b.HasIndex("VehicleId")
+                        .HasDatabaseName("ix_appointments_vehicle_id");
+
+                    b.ToTable("appointments", (string)null);
+                });
+
             modelBuilder.Entity("Oficina.Domain.Customers.Customer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -403,6 +453,22 @@ namespace Oficina.Infrastructure.Persistence.Migrations
                         .HasFilter("published_at IS NULL");
 
                     b.ToTable("outbox_messages", (string)null);
+                });
+
+            modelBuilder.Entity("Oficina.Domain.Appointments.Appointment", b =>
+                {
+                    b.HasOne("Oficina.Domain.ServiceOrders.ServiceOrder", null)
+                        .WithOne()
+                        .HasForeignKey("Oficina.Domain.Appointments.Appointment", "ServiceOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_appointments_service_orders_service_order_id");
+
+                    b.HasOne("Oficina.Domain.Vehicles.Vehicle", null)
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_appointments_vehicles_vehicle_id");
                 });
 
             modelBuilder.Entity("Oficina.Domain.ServiceOrders.PartItem", b =>

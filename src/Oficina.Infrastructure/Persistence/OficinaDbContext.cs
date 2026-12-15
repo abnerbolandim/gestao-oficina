@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Oficina.Domain.Appointments;
 using Oficina.Domain.Customers;
 using Oficina.Domain.Parts;
 using Oficina.Domain.ServiceOrders;
@@ -14,6 +15,7 @@ public class OficinaDbContext(DbContextOptions<OficinaDbContext> options) : DbCo
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<Part> Parts => Set<Part>();
     public DbSet<ServiceOrder> ServiceOrders => Set<ServiceOrder>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<User> Users => Set<User>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 

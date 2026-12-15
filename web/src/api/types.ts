@@ -98,6 +98,28 @@ export type VehicleHistory = {
   orders: ServiceOrder[]
 }
 
+export type AppointmentStatus = 'Scheduled' | 'Arrived' | 'Cancelled'
+
+export type Appointment = {
+  id: string
+  startsAt: string
+  reason: string
+  status: AppointmentStatus
+  serviceOrderId: string | null
+  vehicleId: string
+  plate: string
+  brand: string
+  model: string
+  customerName: string
+  customerPhone: string
+}
+
+export type Slot = {
+  time: string
+  booked: number
+  available: boolean
+}
+
 export type Part = {
   id: string
   name: string

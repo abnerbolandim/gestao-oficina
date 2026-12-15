@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Oficina.Domain.Appointments;
 using Oficina.Domain.ServiceOrders;
 using Oficina.Infrastructure.Persistence;
 
@@ -39,6 +40,10 @@ public class DemoDataTests(OficinaApiFactory factory)
             var done = await db.ServiceOrders.Where(o => o.Status == ServiceOrderStatus.Done).ToListAsync(Ct);
             Assert.All(done, o => Assert.True(o.StartedAt < o.FinishedAt && o.FinishedAt < DateTime.UtcNow));
             Assert.Contains(await db.Parts.ToListAsync(Ct), p => p.Stock <= 3);
+
+            var appointments = await db.Appointments.ToListAsync(Ct);
+            Assert.Equal(8, appointments.Count);
+            Assert.All(appointments, a => Assert.True(a.Status == AppointmentStatus.Scheduled && a.StartsAt > DateTime.UtcNow));
         }
     }
 }

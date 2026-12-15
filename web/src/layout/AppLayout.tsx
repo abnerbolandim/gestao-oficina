@@ -5,6 +5,7 @@ import { Logo } from './Logo'
 
 const links = [
   { to: '/resumo', label: 'Resumo' },
+  { to: '/agenda', label: 'Agenda' },
   { to: '/ordens', label: 'Ordens de serviço' },
   { to: '/clientes', label: 'Clientes' },
   { to: '/veiculos', label: 'Veículos' },
