@@ -55,6 +55,8 @@ public sealed class RabbitMqPublisher(IOptions<RabbitMqOptions> options) : IEven
             Port = _options.Port,
             UserName = _options.Username,
             Password = _options.Password,
+            VirtualHost = _options.VirtualHost,
+            Ssl = new SslOption(_options.Host, enabled: _options.UseTls),
             ClientProvidedName = "oficina-api"
         };
 

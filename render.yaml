@@ -1,0 +1,76 @@
+services:
+  - type: web
+    name: oficina-api
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerContext: .
+    dockerfilePath: ./src/Oficina.Api/Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ConnectionStrings__Oficina
+        sync: false
+      - key: RabbitMq__Host
+        sync: false
+      - key: RabbitMq__Port
+        value: "5671"
+      - key: RabbitMq__UseTls
+        value: "true"
+      - key: RabbitMq__VirtualHost
+        sync: false
+      - key: RabbitMq__Username
+        sync: false
+      - key: RabbitMq__Password
+        sync: false
+      - key: Jwt__Key
+        generateValue: true
+      - key: Database__MigrateOnStartup
+        value: "true"
+      - key: Seed__Password
+        value: Oficina@123
+      - key: Seed__DemoData
+        value: "true"
+      - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+        value: "true"
+      - key: Logging__Console__FormatterName
+        value: json
+
+  - type: web
+    name: oficina-notifications
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerContext: ./services/notifications
+    dockerfilePath: ./services/notifications/Dockerfile
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8081"
+      - key: RABBITMQ_HOST
+        sync: false
+      - key: RABBITMQ_PORT
+        value: "5671"
+      - key: SPRING_RABBITMQ_SSL_ENABLED
+        value: "true"
+      - key: SPRING_RABBITMQ_VIRTUAL_HOST
+        sync: false
+      - key: RABBITMQ_USERNAME
+        sync: false
+      - key: RABBITMQ_PASSWORD
+        sync: false
+      - key: SMTP_HOST
+        value: sandbox.smtp.mailtrap.io
+      - key: SMTP_PORT
+        value: "2525"
+      - key: SPRING_MAIL_USERNAME
+        sync: false
+      - key: SPRING_MAIL_PASSWORD
+        sync: false
+      - key: SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH
+        value: "true"
+      - key: SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE
+        value: "true"

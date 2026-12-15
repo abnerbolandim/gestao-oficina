@@ -19,5 +19,10 @@ public class RabbitMqOptions
     public string Password { get; init; } = string.Empty;
 
     [Required]
+    public string VirtualHost { get; init; } = "/";
+
+    public bool UseTls { get; init; }
+
+    [Required]
     public string Exchange { get; init; } = "oficina.events";
 }
