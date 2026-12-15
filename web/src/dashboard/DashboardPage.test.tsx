@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Dashboard } from '../api/types'
 import { fakeApi, renderApp, signIn } from '../test/renderApp'
@@ -64,5 +64,20 @@ describe('dashboard page', () => {
     expect(waiting).toHaveAttribute('href', '/ordens/o1')
     expect(screen.getByText('Acabou')).toBeInTheDocument()
     expect(screen.getByText('1 restante')).toBeInTheDocument()
+  })
+
+  it('shows the week details when a bar is tapped and hides them on a second tap', async () => {
+    signIn('atendente')
+    fakeApi(() => ({ status: 200, body: dashboard }))
+    const { container } = renderApp('/resumo')
+
+    await screen.findByRole('table', { name: 'Faturamento por semana' })
+    const slot = container.querySelector('[data-week="2026-11-30"]')!
+    fireEvent.click(slot)
+    expect(slot).toHaveClass('is-picked')
+    expect(within(slot as HTMLElement).getByText('2 OS concluídas')).toBeInTheDocument()
+
+    fireEvent.click(slot)
+    expect(slot).not.toHaveClass('is-picked')
   })
 })

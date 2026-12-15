@@ -1099,6 +1099,8 @@ textarea:focus {
 
 .chart-slot {
   position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1106,6 +1108,7 @@ textarea:focus {
 }
 
 .chart-bar {
+  height: var(--bar);
   width: min(24px, 60%);
   min-height: 2px;
   border-radius: 4px 4px 0 0;
@@ -1127,7 +1130,7 @@ textarea:focus {
 
 .chart-tip {
   position: absolute;
-  bottom: calc(100% + 0.25rem);
+  bottom: calc(var(--bar) + 0.5rem);
   left: 50%;
   z-index: 2;
   display: none;
@@ -1142,6 +1145,27 @@ textarea:focus {
   white-space: nowrap;
   transform: translateX(-50%);
   pointer-events: none;
+}
+
+.chart-slot.start .chart-tip {
+  left: 0;
+  transform: none;
+}
+
+.chart-slot.end .chart-tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+@media (hover: none) {
+  .chart-slot.is-picked .chart-tip {
+    display: flex;
+  }
+
+  .chart-slot.is-picked .chart-bar {
+    opacity: 1;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
