@@ -16,6 +16,9 @@ namespace Oficina.Api.Controllers;
 [Route("api/auth")]
 public class AuthController(OficinaDbContext db, IPasswordHasher<User> hasher, TokenService tokens) : ControllerBase
 {
+    private static readonly User Nobody = new("Ninguém", "ninguem@oficina.invalid", Roles.Atendente);
+    private static string? nobodyHash;
+
     [AllowAnonymous]
     [EnableRateLimiting(AuthExtensions.LoginLimit)]
     [HttpPost("login")]
@@ -23,8 +26,10 @@ public class AuthController(OficinaDbContext db, IPasswordHasher<User> hasher, T
     {
         var email = request.Email?.Trim().ToLowerInvariant() ?? string.Empty;
         var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email, ct);
+        var hash = user?.PasswordHash ?? (nobodyHash ??= hasher.HashPassword(Nobody, Guid.NewGuid().ToString()));
+        var result = hasher.VerifyHashedPassword(user ?? Nobody, hash, request.Password ?? string.Empty);
 
-        if (user is null || hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password ?? string.Empty) == PasswordVerificationResult.Failed)
+        if (user is null || result == PasswordVerificationResult.Failed)
             return Problem(statusCode: StatusCodes.Status401Unauthorized, title: "E-mail ou senha incorretos.");
 
         var (token, expiresAt) = tokens.Create(user);

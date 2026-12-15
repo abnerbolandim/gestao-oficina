@@ -1,5 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Oficina.Api.Contracts;
 using Oficina.Domain.Users;
 
@@ -38,6 +41,36 @@ public class AuthTests(OficinaApiFactory factory)
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Equal("E-mail ou senha incorretos.", (await response.Problem()).Title);
+    }
+
+    [Fact]
+    public async Task Unknown_email_takes_the_same_path_as_a_wrong_password()
+    {
+        var counter = new CountingHasher();
+        using var app = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.AddSingleton<IPasswordHasher<User>>(counter)));
+        using var client = app.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/api/auth/login",
+            new LoginRequest("ninguem@oficina.dev", "qualquer"), TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("E-mail ou senha incorretos.", (await response.Problem()).Title);
+        Assert.Equal(1, counter.Verifications);
+    }
+
+    private sealed class CountingHasher : IPasswordHasher<User>
+    {
+        private readonly PasswordHasher<User> inner = new();
+        public int Verifications { get; private set; }
+
+        public string HashPassword(User user, string password) => inner.HashPassword(user, password);
+
+        public PasswordVerificationResult VerifyHashedPassword(User user, string hashedPassword, string providedPassword)
+        {
+            Verifications++;
+            return inner.VerifyHashedPassword(user, hashedPassword, providedPassword);
+        }
     }
 
     [Fact]
