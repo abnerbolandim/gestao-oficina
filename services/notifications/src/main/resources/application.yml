@@ -9,6 +9,7 @@ spring:
     listener:
       simple:
         prefetch: 10
+        observation-enabled: true
         default-requeue-rejected: false
         retry:
           enabled: true
@@ -23,6 +24,13 @@ server:
   port: 8081
 
 management:
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  tracing:
+    sampling:
+      probability: 1.0
   endpoints:
     web:
       exposure:

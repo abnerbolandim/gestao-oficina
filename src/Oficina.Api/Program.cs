@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using Oficina.Api;
 using Oficina.Api.Auth;
 using Oficina.Api.Errors;
 using Oficina.Domain.Users;
@@ -11,6 +12,8 @@ using Oficina.Infrastructure.Persistence;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.AddOficinaTelemetry();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddControllers()

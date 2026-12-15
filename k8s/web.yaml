@@ -28,6 +28,9 @@ spec:
       containers:
         - name: web
           image: gestao-oficina-web
+          env:
+            - name: API_HOST
+              value: api.oficina.svc.cluster.local
           ports:
             - containerPort: 8080
           readinessProbe:

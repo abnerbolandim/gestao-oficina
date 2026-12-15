@@ -37,6 +37,13 @@ services:
       - "1025:1025"
       - "8025:8025"
 
+  dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6
+    environment:
+      ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      - "18888:18888"
+
   notifications:
     build: ./services/notifications
     environment:
@@ -45,6 +52,10 @@ services:
       RABBITMQ_PASSWORD: oficina
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://dashboard:18890/v1/traces
+      MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED: "true"
+      MANAGEMENT_OTLP_METRICS_EXPORT_URL: http://dashboard:18890/v1/metrics
+      MANAGEMENT_OTLP_METRICS_EXPORT_STEP: 15s
     ports:
       - "8081:8081"
     volumes:
@@ -69,6 +80,8 @@ services:
       Seed__Password: ${SEED_PASSWORD:-Oficina@123}
       Seed__DemoData: "true"
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://dashboard:18889
+      Logging__Console__FormatterName: json
     depends_on:
       db:
         condition: service_healthy

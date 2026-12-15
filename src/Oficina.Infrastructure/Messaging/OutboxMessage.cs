@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 
 namespace Oficina.Infrastructure.Messaging;
@@ -15,12 +16,14 @@ public class OutboxMessage
     public DateTime? PublishedAt { get; private set; }
     public int Attempts { get; private set; }
     public string? LastError { get; private set; }
+    public string? TraceParent { get; private set; }
 
     public static OutboxMessage Create<T>(string type, T payload, DateTime occurredAt) => new()
     {
         Type = type,
         Payload = JsonSerializer.Serialize(payload, JsonOptions),
-        OccurredAt = occurredAt
+        OccurredAt = occurredAt,
+        TraceParent = Activity.Current is { IdFormat: ActivityIdFormat.W3C } current ? current.Id : null
     };
 
     public void MarkPublished(DateTime publishedAt)

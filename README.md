@@ -27,6 +27,12 @@ O recibo que chega para o cliente (visto no Mailpit):
 
 ![E-mail com o recibo em PDF anexado](docs/screenshots/recibo-email.png)
 
+## Rastreando um pedido de ponta a ponta
+
+A API e o serviço Java mandam rastreamentos, métricas e logs com OpenTelemetry para o Aspire Dashboard. O identificador do rastreamento viaja junto com a mensagem no RabbitMQ, então concluir uma OS aparece como uma história só: a requisição na API, as consultas no banco, o envio para a fila e o serviço Java recebendo.
+
+![Rastreamento de uma OS concluída passando pela API, banco, RabbitMQ e serviço Java](docs/screenshots/rastreamento.png)
+
 ## Como funciona
 
 ```mermaid
@@ -69,6 +75,7 @@ Se o RabbitMQ ou o serviço Java estiverem fora do ar, nada se perde: o evento e
 
 **Infraestrutura**
 - Docker e Docker Compose
+- OpenTelemetry com Aspire Dashboard; a API escreve logs em JSON
 - Kubernetes com Kustomize (`k8s/`)
 - GitHub Actions: testes, build e publicação das imagens no GitHub Container Registry
 
@@ -85,6 +92,7 @@ docker compose up -d --build
 | Painel | http://localhost:8080 |
 | E-mails enviados (Mailpit) | http://localhost:8025 |
 | Filas (RabbitMQ) | http://localhost:15672 (usuário `oficina`, senha `oficina`) |
+| Rastreamentos, métricas e logs (Aspire Dashboard) | http://localhost:18888 |
 
 Na primeira vez, o sistema já sobe com uma oficina de exemplo: 10 clientes, 12 carros, 12 peças (algumas acabando) e 34 ordens de serviço em todas as situações, espalhadas pelas últimas 8 semanas. Assim dá para sair clicando sem cadastrar nada.
 
@@ -139,9 +147,9 @@ npm run lint
 docker build services/notifications
 ```
 
-- **API e domínio:** 56 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
+- **API e domínio:** 57 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
 - **Painel:** 37 testes com Vitest e Testing Library.
-- **Serviço Java:** 12 testes, que rodam dentro do build da imagem.
+- **Serviço Java:** 14 testes, que rodam dentro do build da imagem.
 - **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.
 
 ## Pastas

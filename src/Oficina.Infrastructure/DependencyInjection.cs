@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -17,7 +18,8 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException("Connection string 'Oficina' is missing.");
 
         services.AddDbContext<OficinaDbContext>(options => options
-            .UseNpgsql(connectionString)
+            .UseNpgsql(connectionString, npgsql => npgsql.ConfigureDataSource(dataSource =>
+                dataSource.ConfigureTracing(tracing => tracing.ConfigureCommandFilter(_ => Activity.Current is not null))))
             .UseSnakeCaseNamingConvention());
 
         services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 using Microsoft.Extensions.Options;
 using RabbitMQ.Client;
@@ -25,6 +26,8 @@ public sealed class RabbitMqPublisher(IOptions<RabbitMqOptions> options) : IEven
                 Type = message.Type,
                 Timestamp = new AmqpTimestamp(new DateTimeOffset(message.OccurredAt).ToUnixTimeSeconds())
             };
+            if (Activity.Current is { IdFormat: ActivityIdFormat.W3C } current)
+                properties.Headers = new Dictionary<string, object?> { ["traceparent"] = current.Id };
 
             await channel.BasicPublishAsync(_options.Exchange, message.Type, mandatory: false, properties, Encoding.UTF8.GetBytes(message.Payload), ct);
         }

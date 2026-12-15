@@ -14,6 +14,7 @@ public class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage
         builder.Property(m => m.Type).HasMaxLength(100).IsRequired();
         builder.Property(m => m.Payload).HasColumnType("jsonb").IsRequired();
         builder.Property(m => m.LastError).HasMaxLength(500);
+        builder.Property(m => m.TraceParent).HasMaxLength(55);
         builder.HasIndex(m => m.OccurredAt).HasFilter("published_at IS NULL");
     }
 }

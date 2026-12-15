@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -12,6 +13,8 @@ public partial class OutboxProcessor(
     TimeProvider clock,
     ILogger<OutboxProcessor> logger) : BackgroundService
 {
+    public const string ActivitySourceName = "Oficina.Outbox";
+    private static readonly ActivitySource Source = new(ActivitySourceName);
     private const int BatchSize = 20;
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(2);
 
@@ -45,6 +48,10 @@ public partial class OutboxProcessor(
         var published = 0;
         foreach (var message in messages)
         {
+            ActivityContext.TryParse(message.TraceParent, null, out var origin);
+            using var activity = Source.StartActivity($"publish {message.Type}", ActivityKind.Producer, origin);
+            activity?.SetTag("messaging.system", "rabbitmq");
+            activity?.SetTag("messaging.message.id", message.Id.ToString());
             try
             {
                 await publisher.PublishAsync(message, ct);
@@ -53,6 +60,7 @@ public partial class OutboxProcessor(
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {
+                activity?.SetStatus(ActivityStatusCode.Error, e.Message);
                 message.MarkFailed(e.Message);
                 LogPublishFailed(e, message.Id, message.Type);
                 break;
