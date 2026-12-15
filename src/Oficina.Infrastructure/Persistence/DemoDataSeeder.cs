@@ -4,6 +4,7 @@ using Oficina.Domain.Appointments;
 using Oficina.Domain.Customers;
 using Oficina.Domain.Parts;
 using Oficina.Domain.ServiceOrders;
+using Oficina.Domain.Users;
 using Oficina.Domain.Vehicles;
 
 namespace Oficina.Infrastructure.Persistence;
@@ -97,6 +98,23 @@ public static class DemoDataSeeder
             [("Alinhamento e balanceamento", 120m)],
             [])
     ];
+
+    public static async Task ResetAsync(OficinaDbContext db, CancellationToken ct = default)
+    {
+        var tables = db.Model.GetEntityTypes()
+            .Where(t => t.ClrType != typeof(User))
+            .Select(t => t.GetTableName())
+            .OfType<string>()
+            .Distinct()
+            .Select(name => "\"" + name + "\"");
+        var truncate = "TRUNCATE TABLE " + string.Join(", ", tables) + " CASCADE";
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await db.Database.ExecuteSqlRawAsync(truncate, ct);
+        db.ChangeTracker.Clear();
+        await SeedAsync(db, ct);
+        await transaction.CommitAsync(ct);
+    }
 
     public static async Task SeedAsync(OficinaDbContext db, CancellationToken ct = default)
     {
