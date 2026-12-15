@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Oficina.Api.Contracts;
+using Oficina.Domain.ServiceOrders;
 using Oficina.Domain.Vehicles;
 using Oficina.Domain.Users;
 using Oficina.Infrastructure.Persistence;
@@ -47,6 +48,31 @@ public class VehiclesController(OficinaDbContext db) : ControllerBase
     {
         var row = await WithOwner().FirstOrDefaultAsync(r => r.Vehicle.Id == id, ct);
         return row is null ? NotFound() : VehicleResponse.From(row.Vehicle, row.CustomerName);
+    }
+
+    [HttpGet("{id:guid}/history")]
+    public async Task<ActionResult<VehicleHistoryResponse>> History(Guid id, CancellationToken ct)
+    {
+        var row = await WithOwner().FirstOrDefaultAsync(r => r.Vehicle.Id == id, ct);
+        if (row is null)
+            return NotFound();
+
+        var orders = await db.ServiceOrders
+            .AsNoTracking()
+            .Include(o => o.Services)
+            .Include(o => o.Parts)
+            .AsSplitQuery()
+            .Where(o => o.VehicleId == id)
+            .OrderByDescending(o => o.Number)
+            .ToListAsync(ct);
+
+        var done = orders.Where(o => o.Status == ServiceOrderStatus.Done).ToList();
+        return new VehicleHistoryResponse(
+            VehicleResponse.From(row.Vehicle, row.CustomerName),
+            done.Count,
+            done.Sum(o => o.Total),
+            done.Max(o => o.FinishedAt),
+            [.. orders.Select(ServiceOrderResponse.From)]);
     }
 
     [Authorize(Policy = Roles.Atendente)]

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import type { Vehicle } from '../api/types'
 import { useAuth } from '../auth/context'
 import { Modal } from '../ui/Modal'
@@ -75,7 +76,9 @@ export function VehiclesPage() {
               {data.items.map((vehicle) => (
                 <tr key={vehicle.id}>
                   <td>
-                    <span className="plate">{vehicle.plate}</span>
+                    <Link to={`/veiculos/${vehicle.id}`} className="plate plate-link" aria-label={`Histórico de ${vehicle.plate}`}>
+                      {vehicle.plate}
+                    </Link>
                   </td>
                   <td className="strong">
                     {vehicle.brand} {vehicle.model}

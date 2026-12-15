@@ -90,6 +90,14 @@ export type ServiceOrder = {
   finishedAt: string | null
 }
 
+export type VehicleHistory = {
+  vehicle: Vehicle
+  visits: number
+  totalSpent: number
+  lastVisit: string | null
+  orders: ServiceOrder[]
+}
+
 export type Part = {
   id: string
   name: string

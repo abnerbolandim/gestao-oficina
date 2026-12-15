@@ -100,6 +100,12 @@ test('a car goes from the front desk to the receipt in the customer inbox', asyn
   await workshop.getByRole('button', { name: 'Sim' }).click()
   await expect(heading).toContainText('Concluída')
 
+  await workshop.getByRole('link', { name: 'Ver histórico do carro' }).click()
+  await expect(workshop.getByRole('heading', { level: 1 })).toContainText(carPlate)
+  const visits = workshop.getByRole('region', { name: 'Resumo do veículo' })
+  await expect(visits.getByText('1', { exact: true })).toBeVisible()
+  await expect(workshop.getByRole('link', { name: `OS #${number}` })).toBeVisible()
+
   await expect
     .poll(
       async () => {

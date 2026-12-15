@@ -11,3 +11,10 @@ public record VehicleResponse(Guid Id, Guid CustomerId, string CustomerName, str
     public static VehicleResponse From(Vehicle vehicle, string customerName) =>
         new(vehicle.Id, vehicle.CustomerId, customerName, vehicle.Plate, vehicle.Brand, vehicle.Model, vehicle.Year, vehicle.CreatedAt);
 }
+
+public record VehicleHistoryResponse(
+    VehicleResponse Vehicle,
+    int Visits,
+    decimal TotalSpent,
+    DateTime? LastVisit,
+    IReadOnlyList<ServiceOrderResponse> Orders);

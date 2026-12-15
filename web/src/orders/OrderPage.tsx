@@ -108,13 +108,18 @@ function OrderDetail({ order }: { order: ServiceOrder }) {
         <div>
           <p className="label">Veículo</p>
           {vehicle ? (
-            <p>
-              <span className="plate">{vehicle.plate}</span>{' '}
-              <strong>
-                {vehicle.brand} {vehicle.model}
-              </strong>{' '}
-              <span className="muted">{vehicle.year}</span>
-            </p>
+            <>
+              <p>
+                <span className="plate">{vehicle.plate}</span>{' '}
+                <strong>
+                  {vehicle.brand} {vehicle.model}
+                </strong>{' '}
+                <span className="muted">{vehicle.year}</span>
+              </p>
+              <Link to={`/veiculos/${vehicle.id}`} className="small">
+                Ver histórico do carro
+              </Link>
+            </>
           ) : (
             <p className="muted">…</p>
           )}

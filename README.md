@@ -23,6 +23,10 @@ O painel abre num resumo do mês: faturamento, ticket médio, faturamento por se
 
 ![Lista de peças com aviso de estoque baixo](docs/screenshots/pecas.png)
 
+Cada carro tem o seu histórico: quantas vezes veio, quanto já gastou e o que foi feito em cada OS.
+
+![Histórico de um carro com as OS, serviços e peças de cada visita](docs/screenshots/historico.png)
+
 O recibo que chega para o cliente (visto no Mailpit):
 
 ![E-mail com o recibo em PDF anexado](docs/screenshots/recibo-email.png)
@@ -153,8 +157,8 @@ npm run lint
 docker build services/notifications
 ```
 
-- **API e domínio:** 57 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
-- **Painel:** 37 testes com Vitest e Testing Library.
+- **API e domínio:** 60 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
+- **Painel:** 40 testes com Vitest e Testing Library.
 - **Serviço Java:** 14 testes, que rodam dentro do build da imagem.
 - **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.
 

@@ -7,6 +7,7 @@ import { AppLayout } from './layout/AppLayout'
 import { OrderPage } from './orders/OrderPage'
 import { OrdersPage } from './orders/OrdersPage'
 import { PartsPage } from './parts/PartsPage'
+import { VehiclePage } from './vehicles/VehiclePage'
 import { VehiclesPage } from './vehicles/VehiclesPage'
 
 export const routes: RouteObject[] = [
@@ -23,6 +24,7 @@ export const routes: RouteObject[] = [
           { path: 'ordens/:id', element: <OrderPage /> },
           { path: 'clientes', element: <CustomersPage /> },
           { path: 'veiculos', element: <VehiclesPage /> },
+          { path: 'veiculos/:id', element: <VehiclePage /> },
           { path: 'pecas', element: <PartsPage /> },
         ],
       },
