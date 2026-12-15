@@ -101,6 +101,30 @@ Se o RabbitMQ ou o serviço Java estiverem fora do ar, nada se perde: o evento e
 - Kubernetes com Kustomize (`k8s/`)
 - GitHub Actions: testes, build e publicação das imagens no GitHub Container Registry
 
+## Segurança
+
+A demo é pública e a senha está aqui no README, então o projeto foi pensado para receber visita de qualquer pessoa.
+
+**Login e permissões**
+- Toda rota da API exige login, menos o próprio login e o health check. Uma rota nova já nasce fechada, porque a regra padrão é "precisa estar logado".
+- As senhas ficam guardadas com hash (ASP.NET Core Identity). No ar, o token JWT é assinado com uma chave que só existe no servidor.
+- Um login errado sempre responde "E-mail ou senha incorretos" e leva o mesmo tempo, exista o e-mail ou não. Assim não dá para descobrir quais e-mails têm conta.
+- No máximo 5 tentativas de login por minuto por IP.
+
+**Na rede**
+- O painel e a API mandam cabeçalhos de segurança: Content-Security-Policy, X-Frame-Options, nosniff e Referrer-Policy. As respostas da API não ficam guardadas em cache.
+- No ar, a API só conversa com o PostgreSQL depois de conferir o certificado do servidor, e a fila e o e-mail usam TLS obrigatório.
+
+**Dados da demo**
+- Toda vez que a API liga no ar, os dados voltam para os da oficina de exemplo, numa transação só. Os logins continuam.
+- Os recibos vão para uma caixa de e-mail de teste e nunca para um endereço de verdade.
+
+**No repositório**
+- Nenhuma senha de produção no código. Elas ficam nas variáveis de ambiente da hospedagem.
+- O CodeQL procura falhas de segurança no C#, no TypeScript, no Java e nos workflows a cada push.
+- O Dependabot abre um pedido de atualização toda semana quando sai versão nova de algum pacote.
+- As GitHub Actions de terceiros ficam presas pelo hash do commit, para ninguém trocar o código delas por baixo dos panos.
+
 ## Rodando com Docker
 
 Precisa só do Docker.
@@ -175,8 +199,8 @@ npm run lint
 docker build services/notifications
 ```
 
-- **API e domínio:** 79 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
-- **Painel:** 48 testes com Vitest e Testing Library.
+- **API e domínio:** 87 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
+- **Painel:** 52 testes com Vitest e Testing Library.
 - **Serviço Java:** 14 testes, que rodam dentro do build da imagem.
 - **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.
 
