@@ -116,7 +116,7 @@ function OrderDetail({ order }: { order: ServiceOrder }) {
                 </strong>{' '}
                 <span className="muted">{vehicle.year}</span>
               </p>
-              <Link to={`/veiculos/${vehicle.id}`} className="small">
+              <Link to={`/veiculos/${vehicle.id}`} className="small text-link">
                 Ver histórico do carro
               </Link>
             </>

@@ -79,13 +79,17 @@ export function AgendaPage() {
           {days.map((day) => {
             const items = data.filter((appointment) => shopDay(appointment.startsAt) === day)
             return (
-              <section key={day} className="card agenda-day" aria-label={formatDay(day)}>
+              <section
+                key={day}
+                className={`card agenda-day${day === today ? ' is-today' : ''}${items.length === 0 ? ' is-empty' : ''}`}
+                aria-label={formatDay(day)}
+              >
                 <h2>
                   {formatDay(day)}
-                  {day === today && <span className="muted small"> · hoje</span>}
+                  {day === today && <span className="badge badge-today">hoje</span>}
                 </h2>
                 {items.length === 0 ? (
-                  <p className="muted small agenda-empty">Nenhum carro marcado.</p>
+                  <p className="muted small">Nenhum carro marcado.</p>
                 ) : (
                   <ul className="agenda-list">
                     {items.map((appointment) => (

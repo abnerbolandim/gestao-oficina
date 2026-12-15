@@ -68,6 +68,20 @@ textarea {
   outline-offset: 2px;
 }
 
+::selection {
+  background: #ffd8a8;
+  color: var(--ink);
+}
+
+input,
+textarea {
+  caret-color: var(--accent-strong);
+}
+
+html {
+  scrollbar-color: #cbd2d9 transparent;
+}
+
 .muted {
   color: var(--ink-soft);
 }
@@ -363,7 +377,9 @@ textarea {
 }
 
 .nav-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   padding: 0.55rem 0.75rem;
   border-radius: 8px;
   color: #cbd2d9;
@@ -372,10 +388,25 @@ textarea {
   transition: background-color 150ms ease;
 }
 
+.nav-link::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+
 .nav-link.active {
   background: #323f4b;
   color: #fff;
-  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.nav-link.active::before {
+  background: var(--accent);
+  opacity: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -463,6 +494,10 @@ textarea {
 .table {
   width: 100%;
   border-collapse: collapse;
+}
+
+.table td {
+  font-variant-numeric: tabular-nums;
 }
 
 .table th,
@@ -659,9 +694,6 @@ textarea {
     white-space: nowrap;
   }
 
-  .nav-link.active {
-    box-shadow: inset 0 -3px 0 var(--accent);
-  }
 
   .content {
     padding: 1.25rem 1rem;
@@ -670,6 +702,27 @@ textarea {
 
 a {
   color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.text-link {
+  display: inline-block;
+  margin-top: 0.35rem;
+  color: #c2410c;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover,
+  .back:hover {
+    text-decoration: underline;
+  }
+
+  .back:hover {
+    color: var(--ink);
+  }
 }
 
 textarea {
@@ -694,6 +747,9 @@ textarea:focus {
 
 .segmented {
   display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -708,6 +764,7 @@ textarea:focus {
   color: var(--ink-soft);
   font-size: 0.875rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 150ms ease, color 150ms ease;
 }
@@ -1054,8 +1111,16 @@ textarea:focus {
 .dash-more {
   display: inline-block;
   margin-top: 0.75rem;
+  color: #c2410c;
   font-size: 0.875rem;
   font-weight: 600;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dash-more:hover {
+    text-decoration: underline;
+  }
 }
 
 .stats-3 {
@@ -1100,6 +1165,7 @@ textarea:focus {
 .history-total {
   margin-left: auto;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .history-total.is-void {
@@ -1142,11 +1208,33 @@ textarea:focus {
 }
 
 .agenda-day h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 1rem;
 }
 
-.agenda-empty {
-  margin-top: 0.4rem;
+.agenda-day.is-today {
+  border-color: #ffc078;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.badge-today {
+  background: var(--accent-soft);
+  color: #c2410c;
+}
+
+.agenda-day.is-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding-block: 0.8rem;
+  background: transparent;
+}
+
+.agenda-day.is-empty.is-today {
+  background: var(--surface);
 }
 
 .agenda-list {
@@ -1171,6 +1259,7 @@ textarea:focus {
 .agenda-time {
   padding-top: 0.15rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .agenda-reason {
@@ -1249,6 +1338,11 @@ textarea:focus {
 }
 
 @media (max-width: 520px) {
+  .table th,
+  .table td {
+    padding: 0.65rem 0.75rem;
+  }
+
   .agenda-row {
     grid-template-columns: 3rem minmax(0, 1fr);
   }
