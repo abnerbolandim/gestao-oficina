@@ -5,6 +5,20 @@
 
 Sistema para uma oficina mecânica fictícia, a **Oficina Modelo**. O atendente cadastra clientes, veículos e peças e abre a ordem de serviço. O mecânico lança serviços e peças e conclui a OS. Na hora em que a OS é concluída, o cliente recebe por e-mail o recibo em PDF.
 
+## Veja no ar
+
+**https://gestao-oficina-gules.vercel.app**
+
+| Perfil | E-mail | Senha |
+| --- | --- | --- |
+| Atendente | `atendente@oficina.dev` | `Oficina@123` |
+| Mecânico | `mecanico@oficina.dev` | `Oficina@123` |
+
+- O primeiro acesso pode levar até 1 minuto: a API e o serviço Java ficam no plano grátis do Render, que desliga depois de 15 minutos sem uso.
+- Pode mexer à vontade. Sempre que a API religa, os dados voltam para os da oficina de exemplo.
+- Os recibos vão para uma caixa de e-mail de teste e nunca saem para um endereço de verdade.
+- Onde cada parte roda: painel na Vercel, API e serviço Java no Render, PostgreSQL no Neon e RabbitMQ no CloudAMQP, todos no plano grátis.
+
 São três aplicações conversando entre si:
 
 - **API em C# (.NET 10)** com as regras do negócio
