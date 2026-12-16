@@ -122,7 +122,7 @@ A demo é pública e a senha está aqui no README, então o projeto foi pensado 
 
 **Login e permissões**
 - Toda rota da API exige login, menos o próprio login e o health check. Uma rota nova já nasce fechada, porque a regra padrão é "precisa estar logado".
-- As senhas ficam guardadas com hash (ASP.NET Core Identity). No ar, o token JWT é assinado com uma chave que só existe no servidor.
+- As senhas ficam guardadas com hash (ASP.NET Core Identity). No ar, o token JWT é assinado com uma chave que só existe no servidor, e a API só aceita a assinatura HS256 (um token assinado de outro jeito é recusado).
 - Um login errado sempre responde "E-mail ou senha incorretos" e leva o mesmo tempo, exista o e-mail ou não. Assim não dá para descobrir quais e-mails têm conta.
 - No máximo 5 tentativas de login por minuto por IP.
 
@@ -130,6 +130,7 @@ A demo é pública e a senha está aqui no README, então o projeto foi pensado 
 - Cada pessoa pode fazer até 300 requisições por minuto, e cada conta até 1.200 no total. Passou disso, a API responde 429 com uma mensagem clara.
 - O corpo de uma requisição pode ter no máximo 64 KB, e a tela ao vivo aceita no máximo 500 conexões ao mesmo tempo.
 - Números absurdos não quebram nada: a quantidade vai até 10.000 por vez, o estoque até 100.000 unidades, uma OS até 50 serviços e 50 peças, e a página da lista até 10.000.
+- Na agenda, só vale agendar até 90 dias à frente, e datas fora de 2000 a 2100 recebem uma mensagem clara em vez de um erro.
 - Na busca, `%` e `_` contam como letra comum, e não como curinga do SQL.
 
 **Na rede**
@@ -225,8 +226,8 @@ npm run lint
 docker build services/notifications
 ```
 
-- **API e domínio:** 104 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
-- **Painel:** 66 testes com Vitest e Testing Library.
+- **API e domínio:** 113 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
+- **Painel:** 67 testes com Vitest e Testing Library.
 - **Serviço Java:** 14 testes, que rodam dentro do build da imagem.
 - **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Outro teste abre duas janelas, uma da atendente e uma do mecânico, e confere que o cliente novo aparece na tela do mecânico sem recarregar. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.
 

@@ -38,12 +38,22 @@ public class AppointmentTests
     [InlineData("2026-12-15", "10:15", "meia em meia hora")]
     [InlineData("2026-12-19", "12:00", "sábados")]
     [InlineData("2026-12-14", "08:30", "já passou")]
+    [InlineData("2027-03-15", "10:00", "90 dias")]
+    [InlineData("9999-12-31", "10:00", "90 dias")]
     public void Refuses_times_the_shop_cannot_take(string date, string time, string reason)
     {
         var error = Assert.Throws<DomainException>(() =>
             new Appointment(Guid.NewGuid(), DateOnly.Parse(date), TimeOnly.Parse(time), "Revisão", MondayMorning));
 
         Assert.Contains(reason, error.Message);
+    }
+
+    [Fact]
+    public void Books_up_to_ninety_days_ahead()
+    {
+        var appointment = new Appointment(Guid.NewGuid(), new DateOnly(2027, 3, 13), new TimeOnly(8, 0), "Revisão", MondayMorning);
+
+        Assert.Equal(AppointmentStatus.Scheduled, appointment.Status);
     }
 
     [Fact]

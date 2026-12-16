@@ -1,8 +1,13 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Oficina.Api.Contracts;
 using Oficina.Domain.Users;
 
@@ -19,6 +24,29 @@ public class AuthTests(OficinaApiFactory factory)
         var response = await client.GetAsync("/health", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(SecurityAlgorithms.HmacSha256, HttpStatusCode.OK)]
+    [InlineData(SecurityAlgorithms.HmacSha512, HttpStatusCode.Unauthorized)]
+    public async Task Only_tokens_signed_with_hs256_are_accepted(string algorithm, HttpStatusCode expected)
+    {
+        const string key = "a-signing-key-long-enough-for-hs512-0123456789-0123456789-0123456789";
+        using var app = factory.WithWebHostBuilder(builder => builder.UseSetting("Jwt:Key", key));
+        using var client = app.CreateClient();
+        var token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = "gestao-oficina",
+            Audience = "gestao-oficina",
+            Expires = DateTime.UtcNow.AddMinutes(5),
+            SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)), algorithm),
+            Claims = new Dictionary<string, object> { ["sub"] = Guid.NewGuid().ToString(), ["name"] = "Teste", ["role"] = Roles.Atendente }
+        });
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var response = await client.GetAsync("/api/auth/me", TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, response.StatusCode);
     }
 
     [Fact]

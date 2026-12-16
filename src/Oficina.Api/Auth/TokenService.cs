@@ -39,6 +39,7 @@ public class TokenService(IOptions<JwtOptions> options, TimeProvider clock)
         ValidIssuer = options.Issuer,
         ValidAudience = options.Audience,
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Key)),
+        ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
         NameClaimType = JwtRegisteredClaimNames.Name,
         RoleClaimType = "role",
         ClockSkew = TimeSpan.FromSeconds(30)

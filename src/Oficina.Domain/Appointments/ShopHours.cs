@@ -3,6 +3,9 @@ namespace Oficina.Domain.Appointments;
 public static class ShopHours
 {
     public const int CarsPerSlot = 2;
+    public const int MaxDaysAhead = 90;
+    public static readonly DateOnly FirstDay = new(2000, 1, 1);
+    public static readonly DateOnly LastDay = new(2100, 12, 31);
     public static readonly TimeOnly Opens = new(8, 0);
     public static readonly TimeSpan SlotLength = TimeSpan.FromMinutes(30);
     public static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
@@ -22,8 +25,20 @@ public static class ShopHours
         return slots;
     }
 
+    public static void EnsureInRange(DateOnly date)
+    {
+        if (date < FirstDay || date > LastDay)
+            throw new DomainException("Escolha uma data entre 2000 e 2100.");
+    }
+
+    public static bool WithinReach(DateOnly date, DateTime utcNow) =>
+        date <= Today(utcNow).AddDays(MaxDaysAhead);
+
     public static void EnsureBookable(DateOnly date, TimeOnly time, DateTime utcNow)
     {
+        if (!WithinReach(date, utcNow))
+            throw new DomainException($"Dá para agendar no máximo {MaxDaysAhead} dias à frente.");
+
         if (date.DayOfWeek == DayOfWeek.Sunday)
             throw new DomainException("A oficina não abre aos domingos.");
 

@@ -115,6 +115,29 @@ describe('agenda page', () => {
     })
   })
 
+  it('does not book further than ninety days ahead', async () => {
+    signIn('atendente')
+    const calls = fakeApi(({ path }) => {
+      if (path.startsWith('/vehicles')) return { status: 200, body: { items: [uno], page: 1, pageSize: 20, total: 1 } }
+      if (path.startsWith('/appointments/slots')) return { status: 200, body: [{ time: '08:30:00', booked: 0, available: true }] }
+      return { status: 200, body: [] }
+    })
+    const { user } = renderApp('/agenda')
+    const lastDay = addDays(today, 90).split('-').reverse().join('/')
+
+    await user.click(await screen.findByRole('button', { name: 'Novo agendamento' }))
+    const dialog = screen.getByRole('dialog', { name: 'Novo agendamento' })
+    await user.type(within(dialog).getByLabelText('Veículo'), 'ABC')
+    await user.click(await within(dialog).findByRole('button', { name: /ABC1D23/ }))
+    const dayBox = within(dialog).getByLabelText('Dia')
+    fireEvent.change(dayBox, { target: { value: addDays(today, 120) } })
+    await user.type(within(dialog).getByLabelText('Motivo'), 'Revisão')
+    await user.click(within(dialog).getByRole('button', { name: 'Agendar' }))
+
+    expect(dayBox).toHaveAccessibleDescription(`Escolha um dia até ${lastDay}.`)
+    expect(calls.some((call) => call.method === 'POST')).toBe(false)
+  })
+
   it('asks for a time before booking', async () => {
     signIn('atendente')
     fakeApi(({ path }) => {

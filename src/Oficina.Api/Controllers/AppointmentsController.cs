@@ -22,6 +22,7 @@ public class AppointmentsController(OficinaDbContext db, TimeProvider clock) : C
     public async Task<IReadOnlyList<AppointmentResponse>> List([FromQuery] DateOnly? from, [FromQuery] int days = 7, CancellationToken ct = default)
     {
         var start = from ?? ShopHours.Today(Now);
+        ShopHours.EnsureInRange(start);
         var startUtc = ShopHours.ToUtc(start, TimeOnly.MinValue);
         var endUtc = ShopHours.ToUtc(start.AddDays(Math.Clamp(days, 1, MaxDays)), TimeOnly.MinValue);
 
@@ -43,6 +44,7 @@ public class AppointmentsController(OficinaDbContext db, TimeProvider clock) : C
     [HttpGet("slots")]
     public async Task<IReadOnlyList<SlotResponse>> Slots([FromQuery] DateOnly date, CancellationToken ct)
     {
+        ShopHours.EnsureInRange(date);
         var dayStart = ShopHours.ToUtc(date, TimeOnly.MinValue);
         var dayEnd = ShopHours.ToUtc(date.AddDays(1), TimeOnly.MinValue);
         var booked = await db.Appointments
@@ -52,11 +54,12 @@ public class AppointmentsController(OficinaDbContext db, TimeProvider clock) : C
             .ToDictionaryAsync(g => g.StartsAt, g => g.Count, ct);
 
         var now = Now;
+        var reachable = ShopHours.WithinReach(date, now);
         return [.. ShopHours.Slots(date.DayOfWeek).Select(time =>
         {
             var startsAt = ShopHours.ToUtc(date, time);
             var count = booked.GetValueOrDefault(startsAt);
-            return new SlotResponse(time, count, startsAt > now && count < ShopHours.CarsPerSlot);
+            return new SlotResponse(time, count, reachable && startsAt > now && count < ShopHours.CarsPerSlot);
         })];
     }
 

@@ -3,10 +3,13 @@ import type { Appointment, Vehicle } from '../api/types'
 import { VehiclePicker } from '../vehicles/VehiclePicker'
 import { useFormErrors } from '../ui/useFormErrors'
 import { useBook, useSlots } from './api'
-import { isSunday, shopDay, slotLabel } from './dates'
+import { addDays, isSunday, shopDay, slotLabel } from './dates'
+
+const maxDaysAhead = 90
 
 export function AppointmentForm({ onDone }: { onDone: (appointment: Appointment) => void }) {
   const [today] = useState(() => shopDay(new Date()))
+  const lastDay = addDays(today, maxDaysAhead)
   const [vehicle, setVehicle] = useState<Vehicle | null>(null)
   const [date, setDate] = useState(today)
   const [time, setTime] = useState<string | null>(null)
@@ -41,6 +44,7 @@ export function AppointmentForm({ onDone }: { onDone: (appointment: Appointment)
           type="date"
           required
           min={today}
+          max={lastDay}
           value={date}
           onChange={(e) => {
             setDate(e.target.value)

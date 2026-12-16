@@ -22,7 +22,7 @@ async function post<T>(page: Page, path: string, body: unknown): Promise<T> {
 
 function weekdayAhead(): string {
   const day = new Date()
-  day.setUTCDate(day.getUTCDate() + 30 + Math.floor(Math.random() * 300))
+  day.setUTCDate(day.getUTCDate() + 7 + Math.floor(Math.random() * 78))
   while (day.getUTCDay() === 0 || day.getUTCDay() === 6) day.setUTCDate(day.getUTCDate() + 1)
   return day.toISOString().slice(0, 10)
 }

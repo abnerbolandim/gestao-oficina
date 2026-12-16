@@ -24,7 +24,11 @@ export function messageFor(control: Control) {
   if (validity.rangeUnderflow) {
     return input.type === 'date' ? 'Escolha hoje ou um dia depois.' : `O mínimo é ${decimal(input.min)}.`
   }
-  if (validity.rangeOverflow) return `O máximo é ${decimal(input.max)}.`
+  if (validity.rangeOverflow) {
+    return input.type === 'date'
+      ? `Escolha um dia até ${input.max.split('-').reverse().join('/')}.`
+      : `O máximo é ${decimal(input.max)}.`
+  }
   if (validity.stepMismatch) return input.step === '1' ? 'Use um número inteiro.' : 'Use no máximo 2 casas decimais.'
   return 'Confira este campo.'
 }

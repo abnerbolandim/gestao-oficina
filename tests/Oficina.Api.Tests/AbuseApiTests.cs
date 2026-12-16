@@ -40,6 +40,34 @@ public class AbuseApiTests(OficinaApiFactory factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("/api/appointments?from=9999-12-31")]
+    [InlineData("/api/appointments?from=1500-01-01")]
+    [InlineData("/api/appointments/slots?date=9999-12-31")]
+    public async Task A_date_far_outside_the_calendar_gets_a_clear_message(string url)
+    {
+        using var desk = await factory.ClientAs(Roles.Atendente);
+
+        var response = await desk.GetAsync(url, Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("Escolha uma data entre 2000 e 2100.", (await response.Problem()).Title);
+    }
+
+    [Fact]
+    public async Task A_booking_in_the_year_9999_is_refused()
+    {
+        using var desk = await factory.ClientAs(Roles.Atendente);
+        var customer = await desk.CreateCustomer();
+        var vehicle = await desk.CreateVehicle(customer.Id);
+
+        var response = await desk.PostAsJsonAsync("/api/appointments",
+            new CreateAppointmentRequest(vehicle.Id, new DateOnly(9999, 12, 30), new TimeOnly(8, 0), "Revisão"), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("Dá para agendar no máximo 90 dias à frente.", (await response.Problem()).Title);
+    }
+
     [Fact]
     public async Task Wildcards_in_a_search_are_taken_literally()
     {
