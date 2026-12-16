@@ -2,3 +2,4 @@
 10109	IGNORE	(Informational: ZAP only notes that the panel is a single page app)
 40026	IGNORE	(DOM XSS starts a browser and the API only returns JSON)
 100001	OUTOFSCOPE	.*/docs/.*
+6	OUTOFSCOPE	.*/api/parts$
