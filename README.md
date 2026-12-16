@@ -73,6 +73,8 @@ flowchart LR
 
 Se o RabbitMQ ou o serviço Java estiverem fora do ar, nada se perde: o evento espera na tabela ou na fila e é entregue quando eles voltam.
 
+Se duas pessoas mexem na mesma OS ou na mesma peça ao mesmo tempo, quem salvar por último recebe um aviso para recarregar, em vez de passar por cima do que o outro fez. Isso usa a coluna `xmin` do PostgreSQL como número de versão (controle de concorrência otimista). Assim uma OS nunca é concluída duas vezes nem gera dois recibos.
+
 ## Tecnologias
 
 **API** (`src/`)
@@ -204,8 +206,8 @@ npm run lint
 docker build services/notifications
 ```
 
-- **API e domínio:** 87 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
-- **Painel:** 57 testes com Vitest e Testing Library.
+- **API e domínio:** 90 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
+- **Painel:** 58 testes com Vitest e Testing Library.
 - **Serviço Java:** 14 testes, que rodam dentro do build da imagem.
 - **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.
 

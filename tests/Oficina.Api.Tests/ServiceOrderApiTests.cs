@@ -1,8 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Oficina.Api.Contracts;
 using Oficina.Domain.ServiceOrders;
 using Oficina.Domain.Users;
+using Oficina.Infrastructure.Persistence;
 
 namespace Oficina.Api.Tests;
 
@@ -104,5 +107,63 @@ public class ServiceOrderApiTests(OficinaApiFactory factory)
         Assert.All(responses.Where(r => r.StatusCode != HttpStatusCode.OK),
             r => Assert.Contains(r.StatusCode, new[] { HttpStatusCode.BadRequest, HttpStatusCode.Conflict }));
         Assert.Equal(0, await Stock(desk, part.Id));
+    }
+
+    private async Task<(OficinaDbContext Db, ServiceOrder Order)> OpenInAnotherTab(Guid orderId)
+    {
+        var db = factory.Services.CreateScope().ServiceProvider.GetRequiredService<OficinaDbContext>();
+        var order = await db.ServiceOrders
+            .Include(o => o.Services)
+            .Include(o => o.Parts)
+            .FirstAsync(o => o.Id == orderId, Ct);
+        return (db, order);
+    }
+
+    [Fact]
+    public async Task Cancelling_an_order_someone_just_completed_is_refused()
+    {
+        var (desk, mechanic, vehicle, _) = await Arrange(stock: 5);
+        var order = await Open(desk, vehicle.Id);
+        await mechanic.PostAsJsonAsync($"/api/service-orders/{order.Id}/services", new AddServiceRequest("Revisão", 150m), Ct);
+        await mechanic.PostAsync($"/api/service-orders/{order.Id}/start", null, Ct);
+        var (db, stale) = await OpenInAnotherTab(order.Id);
+
+        var complete = await mechanic.PostAsync($"/api/service-orders/{order.Id}/complete", null, Ct);
+        stale.Cancel([]);
+
+        Assert.Equal(HttpStatusCode.OK, complete.StatusCode);
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => db.SaveChangesAsync(Ct));
+    }
+
+    [Fact]
+    public async Task Completing_an_order_that_got_a_new_item_meanwhile_is_refused()
+    {
+        var (desk, mechanic, vehicle, _) = await Arrange(stock: 5);
+        var order = await Open(desk, vehicle.Id);
+        await mechanic.PostAsJsonAsync($"/api/service-orders/{order.Id}/services", new AddServiceRequest("Revisão", 150m), Ct);
+        await mechanic.PostAsync($"/api/service-orders/{order.Id}/start", null, Ct);
+        var (db, stale) = await OpenInAnotherTab(order.Id);
+
+        var added = await mechanic.PostAsJsonAsync($"/api/service-orders/{order.Id}/services", new AddServiceRequest("Alinhamento", 80m), Ct);
+        stale.Complete();
+
+        Assert.Equal(HttpStatusCode.OK, added.StatusCode);
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => db.SaveChangesAsync(Ct));
+    }
+
+    [Fact]
+    public async Task Completing_the_same_order_at_once_succeeds_only_once()
+    {
+        var (desk, mechanic, vehicle, _) = await Arrange(stock: 5);
+        var order = await Open(desk, vehicle.Id);
+        await mechanic.PostAsJsonAsync($"/api/service-orders/{order.Id}/services", new AddServiceRequest("Revisão", 150m), Ct);
+        await mechanic.PostAsync($"/api/service-orders/{order.Id}/start", null, Ct);
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ =>
+            mechanic.PostAsync($"/api/service-orders/{order.Id}/complete", null, Ct)));
+
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
+        Assert.All(responses.Where(r => r.StatusCode != HttpStatusCode.OK),
+            r => Assert.Contains(r.StatusCode, new[] { HttpStatusCode.BadRequest, HttpStatusCode.Conflict }));
     }
 }

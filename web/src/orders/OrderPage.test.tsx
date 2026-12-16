@@ -123,4 +123,24 @@ describe('order page', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Adicione pelo menos um serviço ou peça')
   })
+
+  it('reloads the order when someone else changed it first', async () => {
+    signIn('atendente')
+    let current: ServiceOrder = { ...open, status: 'InProgress' }
+    fakeApi(({ method, path }) => {
+      if (path.startsWith('/vehicles/')) return { status: 200, body: vehicle }
+      if (path.startsWith('/parts')) return { status: 200, body: { items: [], page: 1, pageSize: 20, total: 0 } }
+      if (method === 'GET') return { status: 200, body: current }
+      current = { ...current, status: 'Done', finishedAt: '2026-12-13T16:00:00Z' }
+      return { status: 409, body: { title: 'Outra pessoa alterou este registro agora. Tente de novo.' } }
+    })
+    const { user } = renderApp('/ordens/o1')
+
+    await user.click(await screen.findByRole('button', { name: 'Cancelar OS' }))
+    await user.click(screen.getByRole('button', { name: 'Sim' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Outra pessoa alterou')
+    expect(await screen.findByRole('heading', { name: /OS #11/ })).toHaveTextContent('Concluída')
+    expect(screen.queryByRole('button', { name: 'Cancelar OS' })).not.toBeInTheDocument()
+  })
 })

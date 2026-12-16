@@ -166,6 +166,7 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
             return NotFound();
 
         await change(order);
+        db.Entry(order).Property(o => o.Status).IsModified = true;
         await db.SaveChangesAsync(ct);
         return ServiceOrderResponse.From(order);
     }

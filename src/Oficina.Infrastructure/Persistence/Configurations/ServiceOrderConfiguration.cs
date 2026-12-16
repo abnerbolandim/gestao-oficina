@@ -18,6 +18,7 @@ public class ServiceOrderConfiguration : IEntityTypeConfiguration<ServiceOrder>
         builder.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
         builder.HasIndex(o => o.Status);
         builder.Ignore(o => o.Total);
+        builder.Property(o => o.Version).IsRowVersion();
 
         builder.HasOne<Vehicle>()
             .WithMany()

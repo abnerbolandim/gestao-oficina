@@ -22,6 +22,7 @@ public class ServiceOrder : Entity
     public ServiceOrderStatus Status { get; private set; }
     public DateTime? StartedAt { get; private set; }
     public DateTime? FinishedAt { get; private set; }
+    public uint Version { get; private set; }
     public IReadOnlyList<ServiceItem> Services => _services;
     public IReadOnlyList<PartItem> Parts => _parts;
     public decimal Total => _services.Sum(s => s.Price) + _parts.Sum(p => p.Subtotal);

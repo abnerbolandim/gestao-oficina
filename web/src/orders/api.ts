@@ -72,5 +72,6 @@ export function useChangeOrder(id: string) {
       if (change.kind === 'addPart' || change.kind === 'removePart' || change.kind === 'cancel')
         queryClient.invalidateQueries({ queryKey: ['parts'] })
     },
+    onError: () => queryClient.invalidateQueries({ queryKey: ['orders', 'one', id] }),
   })
 }
