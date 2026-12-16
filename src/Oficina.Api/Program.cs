@@ -6,6 +6,7 @@ using Microsoft.OpenApi;
 using Oficina.Api;
 using Oficina.Api.Auth;
 using Oficina.Api.Errors;
+using Oficina.Api.Live;
 using Oficina.Domain.Users;
 using Oficina.Infrastructure;
 using Oficina.Infrastructure.Persistence;
@@ -22,6 +23,7 @@ builder.Services.AddControllers()
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ExceptionHandler>();
 builder.Services.AddOficinaAuth(builder.Configuration);
+builder.Services.AddOficinaLive();
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
 {
     document.Components ??= new OpenApiComponents();
@@ -80,6 +82,7 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 }
 
 app.MapControllers();
+app.MapOficinaLive();
 app.MapHealthChecks("/health").AllowAnonymous();
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
 app.MapHealthChecks("/api/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();

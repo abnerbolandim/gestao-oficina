@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using RabbitMQ.Client;
 
 namespace Oficina.Infrastructure.Messaging;
 
@@ -25,4 +26,15 @@ public class RabbitMqOptions
 
     [Required]
     public string Exchange { get; init; } = "oficina.events";
+
+    public ConnectionFactory CreateConnectionFactory(string clientName) => new()
+    {
+        HostName = Host,
+        Port = Port,
+        UserName = Username,
+        Password = Password,
+        VirtualHost = VirtualHost,
+        Ssl = new SslOption(Host, enabled: UseTls),
+        ClientProvidedName = clientName
+    };
 }

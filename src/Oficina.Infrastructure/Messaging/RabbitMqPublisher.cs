@@ -49,18 +49,7 @@ public sealed class RabbitMqPublisher(IOptions<RabbitMqOptions> options) : IEven
 
         await ResetAsync();
 
-        var factory = new ConnectionFactory
-        {
-            HostName = _options.Host,
-            Port = _options.Port,
-            UserName = _options.Username,
-            Password = _options.Password,
-            VirtualHost = _options.VirtualHost,
-            Ssl = new SslOption(_options.Host, enabled: _options.UseTls),
-            ClientProvidedName = "oficina-api"
-        };
-
-        _connection = await factory.CreateConnectionAsync(ct);
+        _connection = await _options.CreateConnectionFactory("oficina-api").CreateConnectionAsync(ct);
         _channel = await _connection.CreateChannelAsync(
             new CreateChannelOptions(publisherConfirmationsEnabled: true, publisherConfirmationTrackingEnabled: true), ct);
         await _channel.ExchangeDeclareAsync(_options.Exchange, ExchangeType.Topic, durable: true, autoDelete: false, cancellationToken: ct);

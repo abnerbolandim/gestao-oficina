@@ -2,6 +2,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Oficina.Api.Live;
 using Oficina.Domain.Users;
 
 namespace Oficina.Api.Auth;
@@ -27,6 +28,7 @@ public static class AuthExtensions
             {
                 options.MapInboundClaims = false;
                 options.TokenValidationParameters = TokenService.ValidationParameters(jwt);
+                options.Events = new JwtBearerEvents { OnMessageReceived = ReadLiveToken };
             });
 
         services.AddAuthorizationBuilder()
@@ -43,5 +45,12 @@ public static class AuthExtensions
         });
 
         return services;
+    }
+
+    private static Task ReadLiveToken(MessageReceivedContext context)
+    {
+        if (context.Request.Path.StartsWithSegments(LiveHub.Path) && context.Request.Query["access_token"] is [{ Length: > 0 } token])
+            context.Token = token;
+        return Task.CompletedTask;
     }
 }

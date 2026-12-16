@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Oficina.Domain.Users;
+using Oficina.Infrastructure.Live;
 using Oficina.Infrastructure.Messaging;
 using Oficina.Infrastructure.Persistence;
 
@@ -17,10 +18,13 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString("Oficina")
             ?? throw new InvalidOperationException("Connection string 'Oficina' is missing.");
 
-        services.AddDbContext<OficinaDbContext>(options => options
+        services.AddSingleton<LiveChangeQueue>();
+        services.AddScoped<LiveChangesInterceptor>();
+        services.AddDbContext<OficinaDbContext>((provider, options) => options
             .UseNpgsql(connectionString, npgsql => npgsql.ConfigureDataSource(dataSource =>
                 dataSource.ConfigureTracing(tracing => tracing.ConfigureCommandFilter(_ => Activity.Current is not null))))
-            .UseSnakeCaseNamingConvention());
+            .UseSnakeCaseNamingConvention()
+            .AddInterceptors(provider.GetRequiredService<LiveChangesInterceptor>()));
 
         services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
@@ -31,6 +35,8 @@ public static class DependencyInjection
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IEventPublisher, RabbitMqPublisher>();
         services.AddHostedService<OutboxProcessor>();
+        services.AddSingleton<LiveChangesBus>();
+        services.AddHostedService<LiveChangesPublisher>();
 
         return services;
     }

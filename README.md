@@ -206,7 +206,7 @@ npm run lint
 docker build services/notifications
 ```
 
-- **API e domínio:** 90 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
+- **API e domínio:** 93 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
 - **Painel:** 58 testes com Vitest e Testing Library.
 - **Serviço Java:** 14 testes, que rodam dentro do build da imagem.
 - **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.
