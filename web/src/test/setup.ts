@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { afterEach, vi } from 'vitest'
+import { opened } from './fakeLive'
+
+vi.mock('../live/connection', async () => ({ openLive: (await import('./fakeLive')).openFakeLive }))
 
 HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
   this.setAttribute('open', '')
@@ -13,4 +16,5 @@ HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
 afterEach(() => {
   cleanup()
   localStorage.clear()
+  opened.length = 0
 })

@@ -75,6 +75,17 @@ Se o RabbitMQ ou o serviço Java estiverem fora do ar, nada se perde: o evento e
 
 Se duas pessoas mexem na mesma OS ou na mesma peça ao mesmo tempo, quem salvar por último recebe um aviso para recarregar, em vez de passar por cima do que o outro fez. Isso usa a coluna `xmin` do PostgreSQL como número de versão (controle de concorrência otimista). Assim uma OS nunca é concluída duas vezes nem gera dois recibos.
 
+## Tela ao vivo
+
+Quando alguém muda alguma coisa, as outras telas abertas se atualizam sozinhas, sem apertar F5. Se o mecânico conclui uma OS no celular, a lista no computador do balcão já mostra "Concluída".
+
+1. Depois que o banco confirma a gravação, a API anota o que mudou (OS, peças, clientes, veículos ou agenda).
+2. Ela publica esse aviso numa exchange do RabbitMQ que entrega uma cópia para cada réplica da API. Assim, com 2 réplicas no Kubernetes, todo mundo ouve tudo.
+3. Cada réplica repassa o aviso aos navegadores conectados por WebSocket, com SignalR.
+4. O painel recarrega só o que está na tela, pelo caminho normal e com login. O aviso não leva dados, só o nome do que mudou.
+
+No menu, a bolinha verde "Ao vivo" mostra que a conexão está de pé. Se ela cair, o painel tenta de novo sozinho e recarrega a tela quando volta.
+
 ## Tecnologias
 
 **API** (`src/`)
@@ -83,6 +94,7 @@ Se duas pessoas mexem na mesma OS ou na mesma peça ao mesmo tempo, quem salvar 
 - Limite de 5 tentativas de login por minuto por IP
 - Erros no padrão ProblemDetails, com mensagens em português
 - Outbox Pattern para publicar eventos no RabbitMQ sem perder nenhum
+- SignalR para avisar os navegadores em tempo real, com RabbitMQ ligando as réplicas
 - Documentação interativa da API com Scalar em `/docs` (em desenvolvimento)
 
 **Serviço de recibos** (`services/notifications/`)
@@ -94,6 +106,7 @@ Se duas pessoas mexem na mesma OS ou na mesma peça ao mesmo tempo, quem salvar 
 **Painel** (`web/`)
 - React 19, TypeScript, Vite
 - React Router e TanStack Query
+- Atualização ao vivo com o cliente SignalR
 - Cada perfil vê só os botões que pode usar
 - Funciona no celular
 
@@ -207,9 +220,9 @@ docker build services/notifications
 ```
 
 - **API e domínio:** 93 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
-- **Painel:** 58 testes com Vitest e Testing Library.
+- **Painel:** 62 testes com Vitest e Testing Library.
 - **Serviço Java:** 14 testes, que rodam dentro do build da imagem.
-- **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.
+- **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Outro teste abre duas janelas, uma da atendente e uma do mecânico, e confere que o cliente novo aparece na tela do mecânico sem recarregar. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.
 
 ## Pastas
 

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useAuth } from '../auth/context'
 import { roleLabels } from '../auth/session'
+import { LiveStatus } from '../live/LiveStatus'
 import { Logo } from './Logo'
 import { ServerWakeNotice } from './ServerWakeNotice'
 
@@ -73,6 +74,7 @@ export function AppLayout() {
             <div>
               <p className="user-name">{session.name}</p>
               <p className="user-role">{roleLabels[session.role]}</p>
+              <LiveStatus />
             </div>
             <button type="button" className="button ghost small" onClick={logout}>
               Sair
