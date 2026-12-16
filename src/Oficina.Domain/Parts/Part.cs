@@ -2,6 +2,8 @@ namespace Oficina.Domain.Parts;
 
 public class Part : Entity
 {
+    public const int MaxStock = 100_000;
+
     private Part() { }
 
     public Part(string name, string sku, decimal price, int stock)
@@ -10,6 +12,8 @@ public class Part : Entity
         Update(name, price);
         if (stock < 0)
             throw new DomainException("Estoque não pode ser negativo.");
+        if (stock > MaxStock)
+            throw new DomainException(TooMuchStock);
         Stock = stock;
     }
 
@@ -25,7 +29,13 @@ public class Part : Entity
         Price = Guard.Money(price, "Preço");
     }
 
-    public void Restock(int quantity) => Stock += Guard.Quantity(quantity);
+    public void Restock(int quantity)
+    {
+        Guard.Quantity(quantity);
+        if (Stock + quantity > MaxStock)
+            throw new DomainException(TooMuchStock);
+        Stock += quantity;
+    }
 
     public void Take(int quantity)
     {
@@ -36,4 +46,6 @@ public class Part : Entity
     }
 
     public void Return(int quantity) => Stock += Guard.Quantity(quantity);
+
+    private const string TooMuchStock = "O estoque pode ter no máximo 100.000 unidades.";
 }

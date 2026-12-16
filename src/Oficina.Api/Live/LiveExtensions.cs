@@ -6,7 +6,7 @@ public static class LiveExtensions
 {
     public static IServiceCollection AddOficinaLive(this IServiceCollection services)
     {
-        services.AddSignalR();
+        services.AddSignalR(options => options.MaximumReceiveMessageSize = 4 * 1024);
         services.AddHostedService<LiveListener>();
         return services;
     }

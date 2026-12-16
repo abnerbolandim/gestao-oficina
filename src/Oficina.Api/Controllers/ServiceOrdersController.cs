@@ -17,7 +17,7 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
     [HttpGet]
     public async Task<PagedResult<ServiceOrderSummary>> List([FromQuery] ServiceOrderQuery query, CancellationToken ct)
     {
-        var page = Math.Max(query.Page, 1);
+        var page = Math.Clamp(query.Page, 1, PageQuery.MaxPage);
         var pageSize = Math.Clamp(query.PageSize, 1, 100);
 
         var rows =
@@ -32,15 +32,15 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
         if (query.VehicleId is not null)
             rows = rows.Where(r => r.order.VehicleId == query.VehicleId);
 
-        if (!string.IsNullOrWhiteSpace(query.Search))
+        if (Search.Clean(query.Search) is { } term)
         {
-            var term = query.Search.Trim();
+            var contains = Search.Contains(term);
             var plate = new string(term.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
             var number = int.TryParse(term.TrimStart('#'), out var n) ? n : -1;
             rows = rows.Where(r =>
                 r.order.Number == number ||
                 (plate.Length > 0 && r.vehicle.Plate.StartsWith(plate)) ||
-                EF.Functions.ILike(r.customer.Name, $"%{term}%"));
+                EF.Functions.ILike(r.customer.Name, contains));
         }
 
         var total = await rows.CountAsync(ct);

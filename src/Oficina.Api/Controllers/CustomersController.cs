@@ -17,12 +17,12 @@ public class CustomersController(OficinaDbContext db) : ControllerBase
     {
         var customers = db.Customers.AsNoTracking();
 
-        if (!string.IsNullOrWhiteSpace(query.Search))
+        if (Search.Clean(query.Search) is { } term)
         {
-            var term = query.Search.Trim();
+            var contains = Search.Contains(term);
             var digits = new string(term.Where(char.IsDigit).ToArray());
             customers = customers.Where(c =>
-                EF.Functions.ILike(c.Name, $"%{term}%") ||
+                EF.Functions.ILike(c.Name, contains) ||
                 (digits.Length > 0 && c.Cpf.StartsWith(digits)));
         }
 

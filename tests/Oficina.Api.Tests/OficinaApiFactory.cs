@@ -53,6 +53,8 @@ public class OficinaApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("RabbitMq:Username", "oficina");
         builder.UseSetting("RabbitMq:Password", "oficina");
         builder.UseSetting("Jwt:Key", "test-signing-key-0123456789-0123456789");
+        builder.UseSetting("RequestLimits:PerClientPerMinute", "100000");
+        builder.UseSetting("RequestLimits:PerAccountPerMinute", "100000");
     }
 
     public string BrokerUri => _broker.GetConnectionString();

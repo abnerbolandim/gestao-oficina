@@ -16,6 +16,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddOficinaTelemetry();
 builder.AddOficinaSecurityHeaders();
+builder.WebHost.ConfigureKestrel(kestrel =>
+{
+    kestrel.Limits.MaxRequestBodySize = 64 * 1024;
+    kestrel.Limits.MaxConcurrentUpgradedConnections = 500;
+});
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddControllers()
@@ -46,8 +51,8 @@ var app = builder.Build();
 app.UseOficinaSecurityHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())

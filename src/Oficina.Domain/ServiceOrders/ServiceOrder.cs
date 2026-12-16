@@ -4,6 +4,8 @@ namespace Oficina.Domain.ServiceOrders;
 
 public class ServiceOrder : Entity
 {
+    public const int MaxItems = 50;
+
     private readonly List<ServiceItem> _services = [];
     private readonly List<PartItem> _parts = [];
 
@@ -30,6 +32,8 @@ public class ServiceOrder : Entity
     public ServiceItem AddService(string description, decimal price)
     {
         EnsureEditable();
+        if (_services.Count >= MaxItems)
+            throw new DomainException("Uma OS pode ter no máximo 50 serviços.");
         var item = new ServiceItem(Id, description, price);
         _services.Add(item);
         return item;
@@ -46,6 +50,8 @@ public class ServiceOrder : Entity
     public PartItem AddPart(Part part, int quantity)
     {
         EnsureEditable();
+        if (_parts.Count >= MaxItems)
+            throw new DomainException("Uma OS pode ter no máximo 50 peças lançadas.");
         part.Take(quantity);
         var item = new PartItem(Id, part, quantity);
         _parts.Add(item);

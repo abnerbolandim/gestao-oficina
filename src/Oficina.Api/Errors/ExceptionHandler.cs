@@ -13,6 +13,9 @@ public class ExceptionHandler(IProblemDetailsService problemDetails) : IExceptio
         var (status, title) = exception switch
         {
             DomainException e => (StatusCodes.Status400BadRequest, e.Message),
+            BadHttpRequestException { StatusCode: StatusCodes.Status413PayloadTooLarge }
+                => (StatusCodes.Status413PayloadTooLarge, "A requisição é grande demais."),
+            BadHttpRequestException bad => (bad.StatusCode, "Requisição inválida."),
             DbUpdateConcurrencyException
                 => (StatusCodes.Status409Conflict, "Outra pessoa alterou este registro agora. Tente de novo."),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } pg

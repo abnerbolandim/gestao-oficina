@@ -20,10 +20,11 @@ public class PartsController(OficinaDbContext db) : ControllerBase
         if (lowStock)
             parts = parts.Where(p => p.Stock <= 3);
 
-        if (!string.IsNullOrWhiteSpace(query.Search))
+        if (Search.Clean(query.Search) is { } term)
         {
-            var term = query.Search.Trim();
-            parts = parts.Where(p => EF.Functions.ILike(p.Name, $"%{term}%") || EF.Functions.ILike(p.Sku, $"{term}%"));
+            var contains = Search.Contains(term);
+            var startsWith = Search.StartsWith(term);
+            parts = parts.Where(p => EF.Functions.ILike(p.Name, contains) || EF.Functions.ILike(p.Sku, startsWith));
         }
 
         var total = await parts.CountAsync(ct);

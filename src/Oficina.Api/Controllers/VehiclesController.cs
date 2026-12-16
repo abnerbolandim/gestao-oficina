@@ -21,15 +21,15 @@ public class VehiclesController(OficinaDbContext db) : ControllerBase
         if (customerId is not null)
             vehicles = vehicles.Where(r => r.Vehicle.CustomerId == customerId);
 
-        if (!string.IsNullOrWhiteSpace(query.Search))
+        if (Search.Clean(query.Search) is { } term)
         {
-            var term = query.Search.Trim();
+            var contains = Search.Contains(term);
             var plate = new string(term.Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
             vehicles = vehicles.Where(r =>
                 (plate.Length > 0 && r.Vehicle.Plate.StartsWith(plate)) ||
-                EF.Functions.ILike(r.Vehicle.Model, $"%{term}%") ||
-                EF.Functions.ILike(r.Vehicle.Brand, $"%{term}%") ||
-                EF.Functions.ILike(r.CustomerName, $"%{term}%"));
+                EF.Functions.ILike(r.Vehicle.Model, contains) ||
+                EF.Functions.ILike(r.Vehicle.Brand, contains) ||
+                EF.Functions.ILike(r.CustomerName, contains));
         }
 
         var total = await vehicles.CountAsync(ct);

@@ -24,10 +24,14 @@ public static class Guard
         return Math.Round(value, 2, MidpointRounding.AwayFromZero);
     }
 
+    public const int MaxQuantity = 10_000;
+
     public static int Quantity(int value)
     {
         if (value <= 0)
             throw new DomainException("Quantidade deve ser maior que zero.");
+        if (value > MaxQuantity)
+            throw new DomainException("Quantidade pode ser no máximo 10.000.");
         return value;
     }
 }
