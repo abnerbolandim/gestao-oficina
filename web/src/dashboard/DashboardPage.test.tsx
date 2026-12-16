@@ -39,7 +39,7 @@ describe('dashboard page', () => {
 
     const stats = await screen.findByRole('region', { name: 'Números do mês' })
     expect(within(stats).getByText('R$ 1.409,00')).toBeInTheDocument()
-    expect(within(stats).getByText('Mês passado: R$ 1.000,00')).toBeInTheDocument()
+    expect(within(stats).getByText((_, el) => el?.tagName === 'P' && el.textContent === 'Mês passado: R$ 1.000,00')).toBeInTheDocument()
     expect(within(stats).getByText('R$ 140,90')).toBeInTheDocument()
     expect(within(stats).getByText('3 abertas · 1 em andamento')).toBeInTheDocument()
   })

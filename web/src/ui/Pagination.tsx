@@ -16,19 +16,21 @@ export function Pagination({ page, pageSize, total, onChange }: PaginationProps)
       <p className="muted">
         {first}–{last} de {total}
       </p>
-      <div className="pagination-buttons">
-        <button type="button" className="button ghost small" disabled={page <= 1} onClick={() => onChange(page - 1)}>
-          Anterior
-        </button>
-        <button
-          type="button"
-          className="button ghost small"
-          disabled={page >= lastPage}
-          onClick={() => onChange(page + 1)}
-        >
-          Próxima
-        </button>
-      </div>
+      {lastPage > 1 && (
+        <div className="pagination-buttons">
+          <button type="button" className="button ghost small" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+            Anterior
+          </button>
+          <button
+            type="button"
+            className="button ghost small"
+            disabled={page >= lastPage}
+            onClick={() => onChange(page + 1)}
+          >
+            Próxima
+          </button>
+        </div>
+      )}
     </nav>
   )
 }

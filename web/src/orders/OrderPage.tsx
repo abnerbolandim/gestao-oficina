@@ -130,10 +130,6 @@ function OrderDetail({ order }: { order: ServiceOrder }) {
           <p className="label">Cliente</p>
           <p>{vehicle?.customerName ?? '…'}</p>
         </div>
-        <div className="wide">
-          <p className="label">Relato do cliente</p>
-          <p>{order.complaint}</p>
-        </div>
         {order.startedAt && (
           <div>
             <p className="label">Iniciada em</p>
@@ -146,6 +142,10 @@ function OrderDetail({ order }: { order: ServiceOrder }) {
             <p className="mono">{formatDateTime(order.finishedAt)}</p>
           </div>
         )}
+        <div className="wide">
+          <p className="label">Relato do cliente</p>
+          <p>{order.complaint}</p>
+        </div>
       </section>
 
       <section className="section">

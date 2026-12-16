@@ -226,7 +226,7 @@ docker build services/notifications
 ```
 
 - **API e domínio:** 104 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
-- **Painel:** 62 testes com Vitest e Testing Library.
+- **Painel:** 64 testes com Vitest e Testing Library.
 - **Serviço Java:** 14 testes, que rodam dentro do build da imagem.
 - **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Outro teste abre duas janelas, uma da atendente e uma do mecânico, e confere que o cliente novo aparece na tela do mecânico sem recarregar. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.
 

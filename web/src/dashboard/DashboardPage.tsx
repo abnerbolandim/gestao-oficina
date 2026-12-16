@@ -37,8 +37,8 @@ export function DashboardPage() {
           <section className="stats" aria-label="Números do mês">
             <div className="stat">
               <p className="label">Faturamento do mês</p>
-              <p className="stat-value">{formatMoney(data.revenueThisMonth)}</p>
-              <p className="muted small">Mês passado: {formatMoney(data.revenueLastMonth)}</p>
+              <p className="stat-value money">{formatMoney(data.revenueThisMonth)}</p>
+              <p className="muted small">Mês passado: <span className="money">{formatMoney(data.revenueLastMonth)}</span></p>
             </div>
             <div className="stat">
               <p className="label">OS concluídas no mês</p>
@@ -47,7 +47,7 @@ export function DashboardPage() {
             </div>
             <div className="stat">
               <p className="label">Ticket médio</p>
-              <p className="stat-value">{formatMoney(data.averageTicket)}</p>
+              <p className="stat-value money">{formatMoney(data.averageTicket)}</p>
               <p className="muted small">por OS concluída</p>
             </div>
             <div className="stat">

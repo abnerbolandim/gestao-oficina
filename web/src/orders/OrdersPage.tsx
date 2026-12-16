@@ -41,6 +41,17 @@ export function OrdersPage() {
       </header>
 
       <div className="toolbar wrap">
+        <input
+          type="search"
+          className="search"
+          placeholder="Buscar por #número, placa ou cliente"
+          aria-label="Buscar ordens"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value)
+            setPage(1)
+          }}
+        />
         <div className="segmented" role="group" aria-label="Filtrar por situação">
           {filters.map((value) => (
             <button
@@ -56,17 +67,6 @@ export function OrdersPage() {
             </button>
           ))}
         </div>
-        <input
-          type="search"
-          className="search"
-          placeholder="Buscar por #número, placa ou cliente"
-          aria-label="Buscar ordens"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value)
-            setPage(1)
-          }}
-        />
         {isFetching && !isPending && <span className="muted small">Atualizando…</span>}
       </div>
 

@@ -183,6 +183,19 @@ html {
   border-color: transparent;
 }
 
+.agenda-actions .button.danger-text,
+.table td.actions .button.danger-text {
+  color: var(--ink-soft);
+}
+
+.table td.actions .button.ghost {
+  border-color: transparent;
+}
+
+.money {
+  white-space: nowrap;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .button.primary:hover:not(:disabled) {
     background: var(--accent-strong);
@@ -194,6 +207,7 @@ html {
 
   .button.danger-text:hover:not(:disabled) {
     background: var(--danger-soft);
+    color: var(--danger);
   }
 }
 
@@ -812,6 +826,11 @@ html {
 }
 
 @media (max-width: 760px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .shell {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
@@ -1048,14 +1067,18 @@ textarea:focus {
 }
 
 .info-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1rem 2rem;
   padding: 1.25rem;
 }
 
+.info-grid > div {
+  flex: 1 1 14rem;
+}
+
 .info-grid .wide {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
 }
 
 .label {

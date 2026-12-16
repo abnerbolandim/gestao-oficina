@@ -86,7 +86,7 @@ function HistoryItem({ order }: { order: ServiceOrder }) {
   return (
     <li className="card history-item">
       <div className="history-head">
-        <Link to={`/ordens/${order.id}`} className="strong">
+        <Link to={`/ordens/${order.id}`} className="text-link strong">
           OS #{order.number}
         </Link>
         <StatusBadge status={order.status} />
