@@ -140,10 +140,11 @@ A demo é pública e a senha está aqui no README, então o projeto foi pensado 
 - Na agenda, só vale agendar até 90 dias à frente, e datas fora de 2000 a 2100 recebem uma mensagem clara em vez de um erro.
 - Na demonstração no ar, cada tabela (clientes, veículos, peças, OS e agendamentos) aceita no máximo 500 cadastros, para ninguém lotar o banco gratuito. Editar continua liberado, e o limite volta a zero quando o servidor reinicia e a demonstração é limpa.
 - Nomes, descrições e e-mails não aceitam palavrões nem abreviações ofensivas (fdp, vsf e companhia), mesmo disfarçados com acento, números no lugar de letras, letras repetidas ou separadas por ponto. A comparação é por palavra inteira, então sobrenomes como Pinto e Cunha passam normalmente.
+- Caracteres invisíveis de controle (como o nulo) são recusados com uma mensagem clara, e o código da peça aceita só letras, números, hífen e ponto.
 - Na busca, `%` e `_` contam como letra comum, e não como curinga do SQL.
 
 **Na rede**
-- O painel e a API mandam cabeçalhos de segurança: Content-Security-Policy, X-Frame-Options, nosniff e Referrer-Policy. As respostas da API não ficam guardadas em cache.
+- O painel e a API mandam cabeçalhos de segurança: Content-Security-Policy, X-Frame-Options, nosniff, Referrer-Policy e os de isolamento (Cross-Origin-Opener, Embedder e Resource Policy). As respostas da API não ficam guardadas em cache.
 - No ar, a API só conversa com o PostgreSQL depois de conferir o certificado do servidor, e a fila e o e-mail usam TLS obrigatório.
 
 **Nos containers**
@@ -158,6 +159,7 @@ A demo é pública e a senha está aqui no README, então o projeto foi pensado 
 - Nenhuma senha de produção no código. Elas ficam nas variáveis de ambiente da hospedagem.
 - O CodeQL procura falhas de segurança no C#, no TypeScript, no Java e nos workflows a cada push.
 - O Dependabot abre um pedido de atualização toda semana quando sai versão nova de algum pacote.
+- O OWASP ZAP ataca o sistema no CI, com ele rodando de verdade: confere as páginas do painel e testa cada rota da API (com login) contra injeção de SQL, XSS e outros ataques comuns. Qualquer aviso novo deixa o CI vermelho. O script fica em `security/zap-scan.sh` e as decisões sobre os alertas em `security/zap-rules.tsv`.
 - O Gitleaks procura senhas e chaves esquecidas em todos os commits do histórico, a cada push. Se achar alguma, o CI fica vermelho e as imagens não são publicadas.
 - O Trivy confere as imagens Docker no CI. Se alguma tiver falha alta ou crítica que já tenha correção, ela não é publicada.
 - As GitHub Actions de terceiros ficam presas pelo hash do commit, para ninguém trocar o código delas por baixo dos panos.
@@ -236,8 +238,8 @@ npm run lint
 docker build services/notifications
 ```
 
-- **API e domínio:** 153 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
-- **Painel:** 67 testes com Vitest e Testing Library.
+- **API e domínio:** 167 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
+- **Painel:** 68 testes com Vitest e Testing Library.
 - **Serviço Java:** 14 testes, que rodam dentro do build da imagem.
 - **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Outro teste abre duas janelas, uma da atendente e uma do mecânico, e confere que o cliente novo aparece na tela do mecânico sem recarregar. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.
 

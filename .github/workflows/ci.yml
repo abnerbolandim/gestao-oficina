@@ -99,6 +99,17 @@ jobs:
               "gestao-oficina-$image" || status=1
           done
           exit $status
+      - name: Attack the shop with OWASP ZAP
+        run: bash security/zap-scan.sh
+        env:
+          REPORTS: ${{ runner.temp }}/zap
+      - name: Keep the ZAP reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: zap-reports
+          path: ${{ runner.temp }}/zap
+          retention-days: 7
       - name: Keep the report
         if: failure()
         uses: actions/upload-artifact@v7

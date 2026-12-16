@@ -6,7 +6,7 @@ public static class Search
 
     public static string? Clean(string? search)
     {
-        var term = search?.Trim();
+        var term = search is null ? null : new string(search.Where(c => !char.IsControl(c)).ToArray()).Trim();
         if (string.IsNullOrEmpty(term))
             return null;
         return term.Length > MaxLength ? term[..MaxLength] : term;

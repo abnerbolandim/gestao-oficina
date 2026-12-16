@@ -51,6 +51,8 @@ export function PartForm({ part, onDone }: PartFormProps) {
           required
           className="mono"
           maxLength={30}
+          pattern="[A-Za-z0-9][A-Za-z0-9._\-]*"
+          title="Use só letras, números, hífen e ponto."
           disabled={editing}
           value={sku}
           onChange={(e) => setSku(e.target.value.toUpperCase())}

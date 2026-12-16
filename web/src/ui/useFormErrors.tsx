@@ -29,6 +29,7 @@ export function messageFor(control: Control) {
       ? `Escolha um dia até ${input.max.split('-').reverse().join('/')}.`
       : `O máximo é ${decimal(input.max)}.`
   }
+  if (validity.patternMismatch) return input.title || 'Confira este campo.'
   if (validity.stepMismatch) return input.step === '1' ? 'Use um número inteiro.' : 'Use no máximo 2 casas decimais.'
   return 'Confira este campo.'
 }

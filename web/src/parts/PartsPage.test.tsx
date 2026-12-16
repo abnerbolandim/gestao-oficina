@@ -59,6 +59,24 @@ describe('parts page', () => {
     })
   })
 
+  it('accepts only letters, numbers, hyphens and dots in the code', async () => {
+    signIn('atendente')
+    const calls = fakeApi(() => ({ status: 200, body: page([]) }))
+    const { user } = renderApp('/pecas')
+
+    await user.click(await screen.findByRole('button', { name: 'Nova peça' }))
+    const dialog = screen.getByRole('dialog', { name: 'Nova peça' })
+    const code = within(dialog).getByLabelText('Código')
+    await user.type(within(dialog).getByLabelText('Nome da peça'), 'Pastilha de freio')
+    await user.type(code, '\\parts')
+    await user.type(within(dialog).getByLabelText('Preço (R$)'), '120')
+    await user.click(within(dialog).getByRole('button', { name: 'Cadastrar peça' }))
+
+    expect(await within(dialog).findByText('Use só letras, números, hífen e ponto.')).toBeInTheDocument()
+    expect(code).toHaveFocus()
+    expect(calls.some((c) => c.method === 'POST')).toBe(false)
+  })
+
   it('restocks a part', async () => {
     signIn('atendente')
     const calls = fakeApi(({ method }) =>

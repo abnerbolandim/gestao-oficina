@@ -1,6 +1,8 @@
+using System.Text.RegularExpressions;
+
 namespace Oficina.Domain.Parts;
 
-public class Part : Entity
+public partial class Part : Entity
 {
     public const int MaxStock = 100_000;
 
@@ -9,6 +11,8 @@ public class Part : Entity
     public Part(string name, string sku, decimal price, int stock)
     {
         Sku = Guard.Required(sku, "Código", 30).ToUpperInvariant();
+        if (!SkuFormat().IsMatch(Sku))
+            throw new DomainException("Código aceita só letras, números, hífen e ponto.");
         Update(name, price);
         if (stock < 0)
             throw new DomainException("Estoque não pode ser negativo.");
@@ -48,4 +52,7 @@ public class Part : Entity
     public void Return(int quantity) => Stock += Guard.Quantity(quantity);
 
     private const string TooMuchStock = "O estoque pode ter no máximo 100.000 unidades.";
+
+    [GeneratedRegex("^[A-Z0-9][A-Z0-9._-]*$")]
+    private static partial Regex SkuFormat();
 }

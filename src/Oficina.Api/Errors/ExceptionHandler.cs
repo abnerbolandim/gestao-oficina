@@ -22,6 +22,9 @@ public class ExceptionHandler(IProblemDetailsService problemDetails) : IExceptio
                 => (StatusCodes.Status409Conflict, DuplicateMessage(pg)),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } }
                 => (StatusCodes.Status409Conflict, "Este registro possui vínculos e não pode ser apagado."),
+            PostgresException { SqlState: PostgresErrorCodes.CharacterNotInRepertoire }
+                or DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.CharacterNotInRepertoire } }
+                => (StatusCodes.Status400BadRequest, "O texto enviado tem caracteres inválidos."),
             _ => (0, string.Empty)
         };
 

@@ -9,8 +9,15 @@ public static class Guard
             throw new DomainException($"{field} é obrigatório.");
         if (text.Length > maxLength)
             throw new DomainException($"{field} pode ter no máximo {maxLength} caracteres.");
+        Printable(text, field);
         Polite(text, field);
         return text;
+    }
+
+    public static void Printable(string text, string field)
+    {
+        if (text.Any(c => char.IsControl(c) && c is not ('\n' or '\r' or '\t')))
+            throw new DomainException($"{field} tem caracteres inválidos.");
     }
 
     public static void Polite(string text, string field)

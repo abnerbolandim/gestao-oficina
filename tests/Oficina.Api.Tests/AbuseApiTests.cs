@@ -42,6 +42,43 @@ public class AbuseApiTests(OficinaApiFactory factory)
     }
 
     [Theory]
+    [InlineData("/api/customers?search=%00")]
+    [InlineData("/api/vehicles?search=%00")]
+    [InlineData("/api/parts?search=%00")]
+    [InlineData("/api/service-orders?search=%00")]
+    public async Task An_invisible_null_character_in_a_search_is_ignored(string url)
+    {
+        using var desk = await factory.ClientAs(Roles.Atendente);
+
+        var response = await desk.GetAsync(url, Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task An_invisible_null_character_in_a_name_gets_a_clear_message()
+    {
+        using var desk = await factory.ClientAs(Roles.Atendente);
+
+        var response = await desk.PostAsJsonAsync("/api/customers",
+            new CreateCustomerRequest("Ana\u0000Souza", TestData.Cpf(), "19998765432", null), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("Nome tem caracteres inválidos.", (await response.Problem()).Title);
+    }
+
+    [Fact]
+    public async Task An_invisible_null_character_in_the_login_is_not_a_server_error()
+    {
+        using var app = factory.WithWebHostBuilder(_ => { });
+        using var client = app.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest("ana\u0000@oficina.dev", "x"), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Theory]
     [InlineData("/api/appointments?from=9999-12-31")]
     [InlineData("/api/appointments?from=1500-01-01")]
     [InlineData("/api/appointments/slots?date=9999-12-31")]
