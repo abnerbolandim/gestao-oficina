@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Part } from '../api/types'
 import { useAuth } from '../auth/context'
 import { Modal } from '../ui/Modal'
 import { formatMoney } from '../ui/money'
+import { EmptySearch } from '../ui/EmptySearch'
 import { Pagination } from '../ui/Pagination'
 import { useDebounced } from '../ui/useDebounced'
 import { lowStockLimit, pageSize, useParts } from './api'
@@ -20,9 +21,16 @@ export function PartsPage() {
   const [search, setSearch] = useState('')
   const [lowStock, setLowStock] = useState(false)
   const [page, setPage] = useState(1)
+  const searchBox = useRef<HTMLInputElement>(null)
   const [editing, setEditing] = useState<Editing>(null)
   const term = useDebounced(search.trim())
   const { data, isPending, isError, error, isFetching } = useParts(term, page, lowStock)
+
+  function clearSearch() {
+    setSearch('')
+    setPage(1)
+    searchBox.current?.focus()
+  }
 
   return (
     <>
@@ -41,6 +49,7 @@ export function PartsPage() {
 
       <div className="toolbar wrap">
         <input
+          ref={searchBox}
           type="search"
           className="search"
           placeholder="Buscar por nome ou código"
@@ -77,13 +86,11 @@ export function PartsPage() {
             {error.message}
           </p>
         ) : data.items.length === 0 ? (
-          <p className="empty">
-            {term
-              ? `Nenhuma peça encontrada para “${term}”.`
-              : lowStock
-                ? 'Nenhuma peça acabando. Tudo em dia!'
-                : 'Nenhuma peça cadastrada ainda.'}
-          </p>
+          term ? (
+          <EmptySearch message={`Nenhuma peça encontrada para “${term}”.`} onClear={clearSearch} />
+        ) : (
+          <p className="empty">{lowStock ? 'Nenhuma peça acabando. Tudo em dia!' : 'Nenhuma peça cadastrada ainda.'}</p>
+        )
         ) : (
           <table className="table cards">
             <thead>

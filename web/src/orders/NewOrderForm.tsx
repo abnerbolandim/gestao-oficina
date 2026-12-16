@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import type { ServiceOrder, Vehicle } from '../api/types'
 import { VehiclePicker } from '../vehicles/VehiclePicker'
+import { useFormErrors } from '../ui/useFormErrors'
 import { useOpenOrder } from './api'
 
 export function NewOrderForm({ onDone }: { onDone: (order: ServiceOrder) => void }) {
@@ -8,9 +9,9 @@ export function NewOrderForm({ onDone }: { onDone: (order: ServiceOrder) => void
   const [complaint, setComplaint] = useState('')
   const [vehicleMissing, setVehicleMissing] = useState(false)
   const open = useOpenOrder()
+  const check = useFormErrors(handleSubmit)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function handleSubmit() {
     if (!vehicle) {
       setVehicleMissing(true)
       return
@@ -19,7 +20,7 @@ export function NewOrderForm({ onDone }: { onDone: (order: ServiceOrder) => void
   }
 
   return (
-    <form onSubmit={handleSubmit} className="stack">
+    <form {...check.form} className="stack">
       <VehiclePicker
         value={vehicle}
         onChange={(picked) => {
@@ -30,12 +31,14 @@ export function NewOrderForm({ onDone }: { onDone: (order: ServiceOrder) => void
       <label className="field">
         <span>O que o cliente relatou</span>
         <textarea
+          {...check.field('complaint')}
           required
           rows={3}
           placeholder="Ex.: barulho na suspensão dianteira ao passar em lombada"
           value={complaint}
           onChange={(e) => setComplaint(e.target.value)}
         />
+        {check.error('complaint')}
       </label>
 
       {(vehicleMissing || open.error) && (

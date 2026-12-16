@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Customer } from '../api/types'
 import { useAuth } from '../auth/context'
 import { formatCpf, formatPhone } from '../ui/format'
 import { Modal } from '../ui/Modal'
+import { EmptySearch } from '../ui/EmptySearch'
 import { Pagination } from '../ui/Pagination'
 import { useDebounced } from '../ui/useDebounced'
 import { pageSize, useCustomers } from './api'
@@ -16,9 +17,16 @@ export function CustomersPage() {
   const canEdit = session?.role === 'atendente'
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
+  const searchBox = useRef<HTMLInputElement>(null)
   const [editing, setEditing] = useState<Editing>(null)
   const term = useDebounced(search.trim())
   const { data, isPending, isError, error, isFetching } = useCustomers(term, page)
+
+  function clearSearch() {
+    setSearch('')
+    setPage(1)
+    searchBox.current?.focus()
+  }
 
   return (
     <>
@@ -37,6 +45,7 @@ export function CustomersPage() {
 
       <div className="toolbar">
         <input
+          ref={searchBox}
           type="search"
           className="search"
           placeholder="Buscar por nome ou CPF"
@@ -58,7 +67,11 @@ export function CustomersPage() {
             {error.message}
           </p>
         ) : data.items.length === 0 ? (
-          <p className="empty">{term ? `Nenhum cliente encontrado para “${term}”.` : 'Nenhum cliente cadastrado ainda.'}</p>
+          term ? (
+          <EmptySearch message={`Nenhum cliente encontrado para “${term}”.`} onClear={clearSearch} />
+        ) : (
+          <p className="empty">Nenhum cliente cadastrado ainda.</p>
+        )
         ) : (
           <table className="table cards">
             <thead>

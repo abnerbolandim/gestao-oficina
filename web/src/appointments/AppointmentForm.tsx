@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import type { Appointment, Vehicle } from '../api/types'
 import { VehiclePicker } from '../vehicles/VehiclePicker'
+import { useFormErrors } from '../ui/useFormErrors'
 import { useBook, useSlots } from './api'
 import { isSunday, shopDay, slotLabel } from './dates'
 
@@ -15,9 +16,9 @@ export function AppointmentForm({ onDone }: { onDone: (appointment: Appointment)
   const slots = useSlots(date, date !== '' && !closed)
   const book = useBook()
   const noneFree = slots.data?.every((slot) => !slot.available) ?? false
+  const check = useFormErrors(handleSubmit)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function handleSubmit() {
     if (!vehicle) return setMissing('Escolha o veículo.')
     if (!time) return setMissing('Escolha um horário.')
     setMissing(null)
@@ -25,7 +26,7 @@ export function AppointmentForm({ onDone }: { onDone: (appointment: Appointment)
   }
 
   return (
-    <form onSubmit={handleSubmit} className="stack">
+    <form {...check.form} className="stack">
       <VehiclePicker
         value={vehicle}
         onChange={(picked) => {
@@ -36,6 +37,7 @@ export function AppointmentForm({ onDone }: { onDone: (appointment: Appointment)
       <label className="field">
         <span>Dia</span>
         <input
+          {...check.field('date')}
           type="date"
           required
           min={today}
@@ -45,6 +47,7 @@ export function AppointmentForm({ onDone }: { onDone: (appointment: Appointment)
             setTime(null)
           }}
         />
+        {check.error('date')}
       </label>
 
       <fieldset className="field slots">
@@ -84,12 +87,14 @@ export function AppointmentForm({ onDone }: { onDone: (appointment: Appointment)
       <label className="field">
         <span>Motivo</span>
         <textarea
+          {...check.field('reason')}
           required
           rows={2}
           placeholder="Ex.: revisão dos 40 mil km"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
         />
+        {check.error('reason')}
       </label>
 
       {(missing || book.error) && (

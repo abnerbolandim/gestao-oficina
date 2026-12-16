@@ -38,6 +38,45 @@ describe('customers page', () => {
     expect(calls.at(-1)?.path).toBe('/customers?page=1&pageSize=20&search=jo%C3%A3o')
   })
 
+  it('clears a search that found nothing and goes back to the search box', async () => {
+    signIn('atendente')
+    fakeApi(({ path }) => ({ status: 200, body: page(path.includes('search') ? [] : [paula]) }))
+    const { user } = renderApp('/clientes')
+    await screen.findByText('Paula Andrade')
+    const box = screen.getByRole('searchbox', { name: 'Buscar clientes' })
+
+    await user.type(box, 'joão')
+    await user.click(await screen.findByRole('button', { name: 'Limpar busca' }))
+
+    expect(box).toHaveValue('')
+    expect(box).toHaveFocus()
+    expect(await screen.findByText('Paula Andrade')).toBeInTheDocument()
+  })
+
+  it('shows what is missing under each field instead of the browser bubble', async () => {
+    signIn('atendente')
+    const calls = fakeApi(() => ({ status: 200, body: page([]) }))
+    const { user } = renderApp('/clientes')
+
+    await user.click(await screen.findByRole('button', { name: 'Novo cliente' }))
+    const dialog = screen.getByRole('dialog', { name: 'Novo cliente' })
+    await user.type(within(dialog).getByRole('textbox', { name: /E-mail/ }), 'paula@')
+    await user.click(within(dialog).getByRole('button', { name: 'Cadastrar cliente' }))
+
+    const name = within(dialog).getByRole('textbox', { name: 'Nome completo' })
+    expect(name).toHaveFocus()
+    expect(name).toHaveAttribute('aria-invalid', 'true')
+    expect(name).toHaveAccessibleDescription('Preencha este campo.')
+    expect(within(dialog).getByRole('textbox', { name: /E-mail/ })).toHaveAccessibleDescription(
+      'Digite um e-mail válido.',
+    )
+    expect(calls.some((c) => c.method === 'POST')).toBe(false)
+
+    await user.type(name, 'P')
+    expect(name).not.toHaveAttribute('aria-invalid')
+    expect(name).not.toHaveAccessibleDescription()
+  })
+
   it('creates a customer sending only the digits of CPF and phone', async () => {
     signIn('atendente')
     const calls = fakeApi(({ method }) =>

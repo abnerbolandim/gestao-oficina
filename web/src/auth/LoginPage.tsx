@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router'
 import { ApiError, isServerAsleep, wakeServer } from '../api/client'
 import { Logo } from '../layout/Logo'
 import { PageTitle } from '../layout/PageTitle'
+import { useFormErrors } from '../ui/useFormErrors'
 import { useAuth } from './context'
 
 const demoAccounts = [
@@ -31,6 +32,8 @@ export function LoginPage() {
   useEffect(() => {
     wakeServer()
   }, [])
+
+  const check = useFormErrors(handleSubmit)
 
   const from = (location.state as { from?: string } | null)?.from ?? '/resumo'
 
@@ -77,28 +80,30 @@ export function LoginPage() {
         <h1 id="login-title">Entrar no painel</h1>
         <p className="muted">Use sua conta da oficina para continuar.</p>
 
-        <form onSubmit={handleSubmit} className="stack">
+        <form {...check.form} className="stack">
           <label className="field">
             <span>E-mail</span>
             <input
+              {...check.field('email')}
               type="email"
-              name="email"
               autoComplete="username"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
+            {check.error('email')}
           </label>
           <label className="field">
             <span>Senha</span>
             <input
+              {...check.field('password')}
               type="password"
-              name="password"
               autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
+            {check.error('password')}
           </label>
 
           {error && (

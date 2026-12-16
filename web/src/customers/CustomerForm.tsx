@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import type { Customer } from '../api/types'
 import { formatCpf, formatPhone, onlyDigits } from '../ui/format'
+import { useFormErrors } from '../ui/useFormErrors'
 import { useDeleteCustomer, useSaveCustomer } from './api'
 
 type CustomerFormProps = {
@@ -18,9 +19,9 @@ export function CustomerForm({ customer, onDone }: CustomerFormProps) {
   const remove = useDeleteCustomer()
   const editing = Boolean(customer)
   const error = save.error ?? remove.error
+  const check = useFormErrors(handleSubmit)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function handleSubmit() {
     save.mutate(
       {
         id: customer?.id,
@@ -36,15 +37,24 @@ export function CustomerForm({ customer, onDone }: CustomerFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="stack">
+    <form {...check.form} className="stack">
       <label className="field">
         <span>Nome completo</span>
-        <input required autoFocus value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+        <input
+          {...check.field('name')}
+          required
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoComplete="off"
+        />
+        {check.error('name')}
       </label>
       <div className="row">
         <label className="field">
           <span>CPF</span>
           <input
+            {...check.field('cpf')}
             required
             inputMode="numeric"
             placeholder="000.000.000-00"
@@ -52,23 +62,33 @@ export function CustomerForm({ customer, onDone }: CustomerFormProps) {
             value={cpf}
             onChange={(e) => setCpf(formatCpf(e.target.value))}
           />
+          {check.error('cpf')}
         </label>
         <label className="field">
           <span>Telefone</span>
           <input
+            {...check.field('phone')}
             required
             type="tel"
             placeholder="(19) 99999-9999"
             value={phone}
             onChange={(e) => setPhone(formatPhone(e.target.value))}
           />
+          {check.error('phone')}
         </label>
       </div>
       <label className="field">
         <span>
           E-mail <small className="muted">(opcional, para receber o recibo)</small>
         </span>
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
+        <input
+          {...check.field('email')}
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="off"
+        />
+        {check.error('email')}
       </label>
 
       {error && (

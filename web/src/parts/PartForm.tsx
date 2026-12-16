@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import type { Part } from '../api/types'
+import { useFormErrors } from '../ui/useFormErrors'
 import { useDeletePart, useSavePart } from './api'
 
 type PartFormProps = {
@@ -17,9 +18,9 @@ export function PartForm({ part, onDone }: PartFormProps) {
   const remove = useDeletePart()
   const editing = Boolean(part)
   const error = save.error ?? remove.error
+  const check = useFormErrors(handleSubmit)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function handleSubmit() {
     save.mutate(
       {
         id: part?.id,
@@ -30,14 +31,23 @@ export function PartForm({ part, onDone }: PartFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="stack">
+    <form {...check.form} className="stack">
       <label className="field">
         <span>Nome da peça</span>
-        <input required autoFocus value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+        <input
+          {...check.field('name')}
+          required
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoComplete="off"
+        />
+        {check.error('name')}
       </label>
       <label className="field">
         <span>Código</span>
         <input
+          {...check.field('sku')}
           required
           className="mono"
           maxLength={30}
@@ -46,11 +56,13 @@ export function PartForm({ part, onDone }: PartFormProps) {
           onChange={(e) => setSku(e.target.value.toUpperCase())}
           autoComplete="off"
         />
+        {check.error('sku')}
       </label>
       <div className="row">
         <label className="field">
           <span>Preço (R$)</span>
           <input
+            {...check.field('price')}
             required
             type="number"
             min="0"
@@ -59,10 +71,12 @@ export function PartForm({ part, onDone }: PartFormProps) {
             value={price}
             onChange={(e) => setPrice(e.target.value)}
           />
+          {check.error('price')}
         </label>
         <label className="field">
           <span>Estoque inicial</span>
           <input
+            {...check.field('stock')}
             required
             type="number"
             min="0"
@@ -71,6 +85,7 @@ export function PartForm({ part, onDone }: PartFormProps) {
             value={stock}
             onChange={(e) => setStock(e.target.value)}
           />
+          {check.error('stock')}
         </label>
       </div>
       {editing && <p className="muted small">Para mudar o estoque, use o botão Repor na lista.</p>}

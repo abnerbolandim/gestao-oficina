@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import type { Vehicle } from '../api/types'
 import { useAuth } from '../auth/context'
 import { Modal } from '../ui/Modal'
+import { EmptySearch } from '../ui/EmptySearch'
 import { Pagination } from '../ui/Pagination'
 import { useDebounced } from '../ui/useDebounced'
 import { pageSize, useVehicles } from './api'
@@ -16,9 +17,16 @@ export function VehiclesPage() {
   const canEdit = session?.role === 'atendente'
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
+  const searchBox = useRef<HTMLInputElement>(null)
   const [editing, setEditing] = useState<Editing>(null)
   const term = useDebounced(search.trim())
   const { data, isPending, isError, error, isFetching } = useVehicles(term, page)
+
+  function clearSearch() {
+    setSearch('')
+    setPage(1)
+    searchBox.current?.focus()
+  }
 
   return (
     <>
@@ -37,6 +45,7 @@ export function VehiclesPage() {
 
       <div className="toolbar">
         <input
+          ref={searchBox}
           type="search"
           className="search"
           placeholder="Buscar por placa, modelo ou dono"
@@ -58,7 +67,11 @@ export function VehiclesPage() {
             {error.message}
           </p>
         ) : data.items.length === 0 ? (
-          <p className="empty">{term ? `Nenhum veículo encontrado para “${term}”.` : 'Nenhum veículo cadastrado ainda.'}</p>
+          term ? (
+          <EmptySearch message={`Nenhum veículo encontrado para “${term}”.`} onClear={clearSearch} />
+        ) : (
+          <p className="empty">Nenhum veículo cadastrado ainda.</p>
+        )
         ) : (
           <table className="table cards">
             <thead>

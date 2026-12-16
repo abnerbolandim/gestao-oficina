@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import type { Part } from '../api/types'
+import { useFormErrors } from '../ui/useFormErrors'
 import { useRestockPart } from './api'
 
 type RestockFormProps = {
@@ -11,14 +12,14 @@ export function RestockForm({ part, onDone }: RestockFormProps) {
   const [quantity, setQuantity] = useState('')
   const restock = useRestockPart()
   const amount = Number(quantity)
+  const check = useFormErrors(handleSubmit)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function handleSubmit() {
     restock.mutate({ id: part.id, quantity: amount }, { onSuccess: onDone })
   }
 
   return (
-    <form onSubmit={handleSubmit} className="stack">
+    <form {...check.form} className="stack">
       <p>
         <span className="strong">{part.name}</span>{' '}
         <span className="muted">
@@ -28,6 +29,7 @@ export function RestockForm({ part, onDone }: RestockFormProps) {
       <label className="field">
         <span>Quantas chegaram?</span>
         <input
+          {...check.field('quantity')}
           required
           autoFocus
           type="number"
@@ -36,6 +38,7 @@ export function RestockForm({ part, onDone }: RestockFormProps) {
           value={quantity}
           onChange={(e) => setQuantity(e.target.value)}
         />
+        {check.error('quantity')}
       </label>
       {amount > 0 && <p className="muted small">Vai ficar com {part.stock + amount}.</p>}
 

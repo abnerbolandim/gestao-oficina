@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import type { Vehicle } from '../api/types'
 import { CustomerPicker, type PickedCustomer } from '../customers/CustomerPicker'
 import { formatPlate } from '../ui/format'
+import { useFormErrors } from '../ui/useFormErrors'
 import { useDeleteVehicle, useSaveVehicle } from './api'
 
 type VehicleFormProps = {
@@ -25,9 +26,9 @@ export function VehicleForm({ vehicle, onDone }: VehicleFormProps) {
   const remove = useDeleteVehicle()
   const editing = Boolean(vehicle)
   const error = save.error ?? remove.error
+  const check = useFormErrors(handleSubmit)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function handleSubmit() {
     if (!owner) {
       setOwnerMissing(true)
       return
@@ -42,7 +43,7 @@ export function VehicleForm({ vehicle, onDone }: VehicleFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="stack">
+    <form {...check.form} className="stack">
       {editing ? (
         <div className="field">
           <span>Dono</span>
@@ -63,6 +64,7 @@ export function VehicleForm({ vehicle, onDone }: VehicleFormProps) {
         <label className="field">
           <span>Placa</span>
           <input
+            {...check.field('plate')}
             required
             className="plate-input"
             placeholder="ABC1D23"
@@ -71,10 +73,12 @@ export function VehicleForm({ vehicle, onDone }: VehicleFormProps) {
             value={plate}
             onChange={(e) => setPlate(formatPlate(e.target.value))}
           />
+          {check.error('plate')}
         </label>
         <label className="field">
           <span>Ano</span>
           <input
+            {...check.field('year')}
             required
             type="number"
             inputMode="numeric"
@@ -83,16 +87,19 @@ export function VehicleForm({ vehicle, onDone }: VehicleFormProps) {
             value={year}
             onChange={(e) => setYear(e.target.value)}
           />
+          {check.error('year')}
         </label>
       </div>
       <div className="row">
         <label className="field">
           <span>Marca</span>
-          <input required placeholder="Fiat" value={brand} onChange={(e) => setBrand(e.target.value)} />
+          <input {...check.field('brand')} required placeholder="Fiat" value={brand} onChange={(e) => setBrand(e.target.value)} />
+          {check.error('brand')}
         </label>
         <label className="field">
           <span>Modelo</span>
-          <input required placeholder="Uno" value={model} onChange={(e) => setModel(e.target.value)} />
+          <input {...check.field('model')} required placeholder="Uno" value={model} onChange={(e) => setModel(e.target.value)} />
+          {check.error('model')}
         </label>
       </div>
 

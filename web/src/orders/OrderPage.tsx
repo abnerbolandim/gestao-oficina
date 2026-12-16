@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import type { Part, ServiceOrder } from '../api/types'
 import { useAuth } from '../auth/context'
+import { useFormErrors } from '../ui/useFormErrors'
 import { PartPicker } from '../parts/PartPicker'
 import { formatDateTime, formatMoney } from '../ui/money'
 import { useVehicle } from '../vehicles/useVehicle'
@@ -262,9 +263,9 @@ type AddProps = { pending: boolean; onAdd: (change: OrderChange, after: () => vo
 function AddService({ pending, onAdd }: AddProps) {
   const [description, setDescription] = useState('')
   const [price, setPrice] = useState('')
+  const check = useFormErrors(handleSubmit)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function handleSubmit() {
     onAdd({ kind: 'addService', description: description.trim(), price: Number(price) }, () => {
       setDescription('')
       setPrice('')
@@ -272,14 +273,22 @@ function AddService({ pending, onAdd }: AddProps) {
   }
 
   return (
-    <form className="add-row" onSubmit={handleSubmit} aria-label="Lançar serviço">
+    <form {...check.form} className="add-row" aria-label="Lançar serviço">
       <label className="field grow">
         <span>Serviço</span>
-        <input required value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex.: Troca de óleo" />
+        <input
+          {...check.field('description')}
+          required
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Ex.: Troca de óleo"
+        />
+        {check.error('description')}
       </label>
       <label className="field">
         <span>Valor (R$)</span>
         <input
+          {...check.field('price')}
           required
           type="number"
           min="0.01"
@@ -288,6 +297,7 @@ function AddService({ pending, onAdd }: AddProps) {
           value={price}
           onChange={(e) => setPrice(e.target.value)}
         />
+        {check.error('price')}
       </label>
       <button type="submit" className="button ghost" disabled={pending}>
         Lançar serviço
@@ -299,9 +309,9 @@ function AddService({ pending, onAdd }: AddProps) {
 function AddPart({ pending, onAdd }: AddProps) {
   const [part, setPart] = useState<Part | null>(null)
   const [quantity, setQuantity] = useState('1')
+  const check = useFormErrors(handleSubmit)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function handleSubmit() {
     if (!part) return
     onAdd({ kind: 'addPart', partId: part.id, quantity: Number(quantity) }, () => {
       setPart(null)
@@ -310,13 +320,14 @@ function AddPart({ pending, onAdd }: AddProps) {
   }
 
   return (
-    <form className="add-row" onSubmit={handleSubmit} aria-label="Usar peça">
+    <form {...check.form} className="add-row" aria-label="Usar peça">
       <div className="grow">
         <PartPicker value={part} onChange={setPart} />
       </div>
       <label className="field">
         <span>Quantidade</span>
         <input
+          {...check.field('quantity')}
           required
           type="number"
           min="1"
@@ -326,6 +337,7 @@ function AddPart({ pending, onAdd }: AddProps) {
           value={quantity}
           onChange={(e) => setQuantity(e.target.value)}
         />
+        {check.error('quantity')}
       </label>
       <button type="submit" className="button ghost" disabled={pending || !part}>
         Usar peça
