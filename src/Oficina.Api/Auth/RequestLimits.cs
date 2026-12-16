@@ -10,14 +10,20 @@ public class RequestLimits
 
     public int PerClientPerMinute { get; init; } = 300;
     public int PerAccountPerMinute { get; init; } = 1200;
+    public int LoginsPerClientPerMinute { get; init; } = 5;
+    public int LoginsPerMinute { get; init; } = 60;
 
-    public void Apply(RateLimiterOptions options)
+    public void Apply(RateLimiterOptions options, string loginPolicy)
     {
         options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
             PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 Bucket(Counted(context) ? $"{Account(context)}|{ClientAddress(context)}" : null, PerClientPerMinute)),
             PartitionedRateLimiter.Create<HttpContext, string>(context =>
-                Bucket(Counted(context) ? Account(context) : null, PerAccountPerMinute)));
+                Bucket(Counted(context) ? Account(context) : null, PerAccountPerMinute)),
+            PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                Bucket(IsLogin(context) ? "logins" : null, LoginsPerMinute)));
+
+        options.AddPolicy(loginPolicy, context => Bucket(ClientAddress(context), LoginsPerClientPerMinute));
 
         options.OnRejected = async (rejected, ct) =>
         {
@@ -48,6 +54,9 @@ public class RequestLimits
         context.Request.Path.StartsWithSegments("/api")
         && !context.Request.Path.StartsWithSegments("/api/health")
         && !context.Request.Path.StartsWithSegments("/api/auth/login");
+
+    private static bool IsLogin(HttpContext context) =>
+        context.Request.Path.StartsWithSegments("/api/auth/login");
 
     private static string Account(HttpContext context) =>
         context.User.FindFirst("sub")?.Value ?? "anonymous";

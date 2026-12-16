@@ -91,7 +91,7 @@ No menu, a bolinha verde "Ao vivo" mostra que a conexão está de pé. Se ela ca
 **API** (`src/`)
 - .NET 10, ASP.NET Core, Entity Framework Core com PostgreSQL
 - Login com JWT e dois perfis (atendente e mecânico), cada um com suas permissões
-- Limite de 5 tentativas de login por minuto por IP
+- Limite de 5 tentativas de login por minuto por visitante
 - Erros no padrão ProblemDetails, com mensagens em português
 - Outbox Pattern para publicar eventos no RabbitMQ sem perder nenhum
 - SignalR para avisar os navegadores em tempo real, com RabbitMQ ligando as réplicas
@@ -124,7 +124,7 @@ A demo é pública e a senha está aqui no README, então o projeto foi pensado 
 - Toda rota da API exige login, menos o próprio login e o health check. Uma rota nova já nasce fechada, porque a regra padrão é "precisa estar logado".
 - As senhas ficam guardadas com hash (ASP.NET Core Identity). No ar, o token JWT é assinado com uma chave que só existe no servidor, e a API só aceita a assinatura HS256 (um token assinado de outro jeito é recusado).
 - Um login errado sempre responde "E-mail ou senha incorretos" e leva o mesmo tempo, exista o e-mail ou não. Assim não dá para descobrir quais e-mails têm conta.
-- No máximo 5 tentativas de login por minuto por IP.
+- No máximo 5 tentativas de login por minuto para cada visitante, contadas pelo endereço real dele (e não pelo da Vercel, que é o mesmo para todos). Assim, quem erra a senha de propósito não tranca o login dos outros. Somando todo mundo, são no máximo 60 logins por minuto.
 
 **Contra abuso**
 - Cada pessoa pode fazer até 300 requisições por minuto, e cada conta até 1.200 no total. Passou disso, a API responde 429 com uma mensagem clara.
@@ -227,7 +227,7 @@ npm run lint
 docker build services/notifications
 ```
 
-- **API e domínio:** 114 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
+- **API e domínio:** 116 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
 - **Painel:** 67 testes com Vitest e Testing Library.
 - **Serviço Java:** 14 testes, que rodam dentro do build da imagem.
 - **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Outro teste abre duas janelas, uma da atendente e uma do mecânico, e confere que o cliente novo aparece na tela do mecânico sem recarregar. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.

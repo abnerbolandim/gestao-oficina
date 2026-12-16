@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Oficina.Api.Contracts;
 using Oficina.Domain.Users;
 
@@ -97,4 +98,43 @@ public class AbuseApiTests(OficinaApiFactory factory)
         Assert.Equal("Muitas requisições em pouco tempo. Espere um minuto e tente de novo.", (await blocked.Problem()).Title);
         Assert.Equal(HttpStatusCode.OK, (await desk.GetAsync("/api/health/live", Ct)).StatusCode);
     }
+
+    [Fact]
+    public async Task Wrong_passwords_from_one_visitor_do_not_lock_out_the_others()
+    {
+        using var app = factory.WithWebHostBuilder(_ => { });
+        using var attacker = Visitor(app, "203.0.113.10");
+        using var recruiter = Visitor(app, "198.51.100.20");
+
+        for (var i = 0; i < 5; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await WrongLogin(attacker)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await WrongLogin(attacker)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await WrongLogin(recruiter)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Logins_have_a_ceiling_for_everyone_together()
+    {
+        using var app = factory.WithWebHostBuilder(builder => builder.UseSetting("RequestLimits:LoginsPerMinute", "3"));
+
+        for (var i = 0; i < 3; i++)
+        {
+            using var visitor = Visitor(app, $"192.0.2.{i + 1}");
+            Assert.Equal(HttpStatusCode.Unauthorized, (await WrongLogin(visitor)).StatusCode);
+        }
+
+        using var another = Visitor(app, "192.0.2.99");
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await WrongLogin(another)).StatusCode);
+    }
+
+    private static HttpClient Visitor(WebApplicationFactory<Program> app, string address)
+    {
+        var client = app.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Forwarded-For", address);
+        return client;
+    }
+
+    private static Task<HttpResponseMessage> WrongLogin(HttpClient client) =>
+        client.PostAsJsonAsync("/api/auth/login", new LoginRequest("atendente@oficina.dev", "senha-errada"), Ct);
 }
