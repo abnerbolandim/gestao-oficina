@@ -32,12 +32,17 @@ const open: ServiceOrder = {
 
 function shop(initial: ServiceOrder) {
   let current = initial
+  const trail = [{ at: initial.createdAt, userName: 'Ana Atendente', description: 'Abriu a OS' }]
   const calls = fakeApi((request: FakeRequest) => {
     const { method, path, body } = request
     if (path.startsWith('/vehicles/')) return { status: 200, body: vehicle }
     if (path.startsWith('/parts')) return { status: 200, body: { items: [oil], page: 1, pageSize: 20, total: 1 } }
+    if (path.endsWith('/activity')) return { status: 200, body: trail }
     if (method === 'GET') return { status: 200, body: current }
-    if (path.endsWith('/start')) current = { ...current, status: 'InProgress', startedAt: '2026-12-13T15:10:00Z' }
+    if (path.endsWith('/start')) {
+      current = { ...current, status: 'InProgress', startedAt: '2026-12-13T15:10:00Z' }
+      trail.push({ at: '2026-12-13T15:10:00Z', userName: 'Marcos Mecânico', description: 'Começou o serviço' })
+    }
     if (path.endsWith('/complete')) current = { ...current, status: 'Done', finishedAt: '2026-12-13T16:00:00Z' }
     if (path.endsWith('/services')) {
       const { description, price } = body as { description: string; price: number }
@@ -69,6 +74,8 @@ describe('order page', () => {
     expect(screen.getByRole('button', { name: 'Cancelar OS' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Iniciar serviço' })).not.toBeInTheDocument()
     expect(screen.queryByRole('form', { name: 'Lançar serviço' })).not.toBeInTheDocument()
+    const history = screen.getByRole('region', { name: 'Histórico' })
+    expect(await within(history).findByText(/Abriu a OS/)).toHaveTextContent('Ana Atendente · Abriu a OS')
   })
 
   it('lets the mechanic start, add work and parts, and complete after confirming', async () => {
@@ -78,6 +85,8 @@ describe('order page', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Iniciar serviço' }))
     expect(await screen.findByRole('heading', { name: /OS #11/ })).toHaveTextContent('Em andamento')
+    const history = screen.getByRole('region', { name: 'Histórico' })
+    expect(await within(history).findByText(/Começou o serviço/)).toHaveTextContent('Marcos Mecânico · Começou o serviço')
 
     const serviceForm = screen.getByRole('form', { name: 'Lançar serviço' })
     await user.type(within(serviceForm).getByLabelText('Serviço'), 'Troca de óleo e filtro')
@@ -113,6 +122,7 @@ describe('order page', () => {
     fakeApi(({ method, path }) => {
       if (path.startsWith('/vehicles/')) return { status: 200, body: vehicle }
       if (path.startsWith('/parts')) return { status: 200, body: { items: [], page: 1, pageSize: 20, total: 0 } }
+      if (path.endsWith('/activity')) return { status: 200, body: [] }
       if (method === 'GET') return { status: 200, body: { ...open, status: 'InProgress' } }
       return { status: 400, body: { title: 'Adicione pelo menos um serviço ou peça antes de concluir.' } }
     })
@@ -130,6 +140,7 @@ describe('order page', () => {
     fakeApi(({ method, path }) => {
       if (path.startsWith('/vehicles/')) return { status: 200, body: vehicle }
       if (path.startsWith('/parts')) return { status: 200, body: { items: [], page: 1, pageSize: 20, total: 0 } }
+      if (path.endsWith('/activity')) return { status: 200, body: [] }
       if (method === 'GET') return { status: 200, body: current }
       current = { ...current, status: 'Done', finishedAt: '2026-12-13T16:00:00Z' }
       return { status: 409, body: { title: 'Outra pessoa alterou este registro agora. Tente de novo.' } }

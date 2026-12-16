@@ -91,6 +91,12 @@ public class DemoDataTests(OficinaApiFactory factory)
             Assert.Equal(8, await db.Appointments.CountAsync(Ct));
             Assert.Equal(stock, (await db.Parts.SingleAsync(p => p.Sku == sku, Ct)).Stock);
             Assert.Equal(2, await db.Users.CountAsync(Ct));
+
+            var trail = await db.AuditEntries.ToListAsync(Ct);
+            Assert.Equal(34, trail.Count(e => e.Description == OrderLog.Opened && e.UserName == "Ana Atendente"));
+            var done = await db.ServiceOrders.Where(o => o.Status == ServiceOrderStatus.Done).Select(o => o.Id).ToListAsync(Ct);
+            Assert.All(done, id => Assert.Contains(trail, e =>
+                e.SubjectId == id && e.UserName == "Marcos Mecânico" && e.Description.StartsWith("Concluiu a OS (R$ ")));
         }
     }
 }

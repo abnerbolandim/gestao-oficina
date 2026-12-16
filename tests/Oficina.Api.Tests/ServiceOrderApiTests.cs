@@ -35,6 +35,46 @@ public class ServiceOrderApiTests(OficinaApiFactory factory)
         (await client.GetFromJsonAsync<PartResponse>($"/api/parts/{partId}", Json.Options, Ct))!.Stock;
 
     [Fact]
+    public async Task The_order_keeps_a_trail_of_who_did_what()
+    {
+        var (desk, mechanic, vehicle, part) = await Arrange(stock: 5);
+        var order = await Open(desk, vehicle.Id);
+
+        await mechanic.PostAsync($"/api/service-orders/{order.Id}/start", null, Ct);
+        await mechanic.PostAsJsonAsync($"/api/service-orders/{order.Id}/services", new AddServiceRequest("Revisão", 150m), Ct);
+        await mechanic.PostAsJsonAsync($"/api/service-orders/{order.Id}/parts", new AddPartRequest(part.Id, 2), Ct);
+        var refused = await desk.PostAsync($"/api/service-orders/{order.Id}/start", null, Ct);
+        await mechanic.PostAsync($"/api/service-orders/{order.Id}/complete", null, Ct);
+
+        var trail = await desk.GetFromJsonAsync<List<AuditEntryResponse>>($"/api/service-orders/{order.Id}/activity", Json.Options, Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.Equal(
+            [
+                ("Ana Atendente", "Abriu a OS"),
+                ("Marcos Mecânico", "Começou o serviço"),
+                ("Marcos Mecânico", $"Lançou o serviço \"Revisão\" (R$ 150,00)"),
+                ("Marcos Mecânico", $"Usou 2× {part.Name}"),
+                ("Marcos Mecânico", $"Concluiu a OS (R$ 235,80)")
+            ],
+            trail!.Select(e => (e.UserName, e.Description)));
+        Assert.All(trail!, e => Assert.True(e.At > DateTime.UtcNow.AddMinutes(-5)));
+    }
+
+    [Fact]
+    public async Task A_change_that_fails_leaves_no_trace()
+    {
+        var (desk, mechanic, vehicle, _) = await Arrange(stock: 5);
+        var order = await Open(desk, vehicle.Id);
+
+        var early = await mechanic.PostAsync($"/api/service-orders/{order.Id}/complete", null, Ct);
+        var trail = await desk.GetFromJsonAsync<List<AuditEntryResponse>>($"/api/service-orders/{order.Id}/activity", Json.Options, Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, early.StatusCode);
+        Assert.Equal(["Abriu a OS"], trail!.Select(e => e.Description));
+    }
+
+    [Fact]
     public async Task Order_goes_from_open_to_done_using_stock()
     {
         var (desk, mechanic, vehicle, part) = await Arrange(stock: 5);

@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Oficina.Domain;
@@ -13,8 +12,6 @@ namespace Oficina.Infrastructure.Persistence;
 public sealed class DemoLimitInterceptor(int maxRecords) : SaveChangesInterceptor
 {
     public const string Setting = "Demo:MaxRecords";
-
-    private static readonly CultureInfo Brazil = CultureInfo.GetCultureInfo("pt-BR");
 
     private static readonly Dictionary<Type, Table> Tables = new[]
     {
@@ -46,7 +43,7 @@ public sealed class DemoLimitInterceptor(int maxRecords) : SaveChangesIntercepto
     {
         if (stored + adding > maxRecords)
             throw new DomainException(
-                $"A demonstração chegou ao limite de {maxRecords.ToString("N0", Brazil)} {table.Name}. " +
+                $"A demonstração chegou ao limite de {BrazilianFormat.Number(maxRecords)} {table.Name}. " +
                 "Ela volta ao normal sozinha quando o servidor reinicia.");
     }
 

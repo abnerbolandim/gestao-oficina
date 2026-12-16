@@ -7,6 +7,7 @@ import { PartPicker } from '../parts/PartPicker'
 import { formatDateTime, formatMoney } from '../ui/money'
 import { useVehicle } from '../vehicles/useVehicle'
 import { useChangeOrder, useOrder, type OrderChange } from './api'
+import { OrderActivity } from './OrderActivity'
 import { StatusBadge } from './StatusBadge'
 import { PageTitle } from '../layout/PageTitle'
 
@@ -254,6 +255,8 @@ function OrderDetail({ order }: { order: ServiceOrder }) {
       <p className="grand-total">
         Total <strong>{formatMoney(order.total)}</strong>
       </p>
+
+      <OrderActivity orderId={order.id} />
     </>
   )
 }

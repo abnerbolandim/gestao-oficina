@@ -2,8 +2,10 @@ using System.Linq.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Oficina.Api.Auth;
 using Oficina.Api.Contracts;
 using Oficina.Domain.Appointments;
+using Oficina.Domain.ServiceOrders;
 using Oficina.Domain.Users;
 using Oficina.Infrastructure.Persistence;
 
@@ -114,6 +116,7 @@ public class AppointmentsController(OficinaDbContext db, TimeProvider clock) : C
 
         var order = appointment.OpenOrder();
         db.ServiceOrders.Add(order);
+        db.AuditEntries.Add(User.Audit(order.Id, OrderLog.OpenedFromBooking));
         await db.SaveChangesAsync(ct);
         return Created($"/api/service-orders/{order.Id}", ServiceOrderResponse.From(order));
     }

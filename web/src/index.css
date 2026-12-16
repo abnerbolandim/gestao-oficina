@@ -1124,6 +1124,25 @@ textarea:focus {
   padding: 1.25rem;
 }
 
+.activity {
+  margin: 0;
+  padding: 0.25rem 1.25rem;
+  list-style: none;
+}
+
+.activity li {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.6rem 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.activity li:last-child {
+  border-bottom: 0;
+}
+
 .add-row {
   display: flex;
   flex-wrap: wrap;
@@ -1616,5 +1635,10 @@ textarea:focus {
   .dash-grow {
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  .activity li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
   }
 }

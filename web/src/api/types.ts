@@ -90,6 +90,12 @@ export type ServiceOrder = {
   finishedAt: string | null
 }
 
+export type AuditEntry = {
+  at: string
+  userName: string
+  description: string
+}
+
 export type VehicleHistory = {
   vehicle: Vehicle
   visits: number

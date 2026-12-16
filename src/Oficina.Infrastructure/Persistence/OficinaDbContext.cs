@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Oficina.Domain.Appointments;
+using Oficina.Domain.Audit;
 using Oficina.Domain.Customers;
 using Oficina.Domain.Parts;
 using Oficina.Domain.ServiceOrders;
@@ -18,6 +19,7 @@ public class OficinaDbContext(DbContextOptions<OficinaDbContext> options) : DbCo
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<User> Users => Set<User>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

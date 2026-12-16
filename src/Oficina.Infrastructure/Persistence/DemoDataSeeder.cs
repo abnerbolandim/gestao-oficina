@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Oficina.Domain;
 using Oficina.Domain.Appointments;
+using Oficina.Domain.Audit;
 using Oficina.Domain.Customers;
 using Oficina.Domain.Parts;
 using Oficina.Domain.ServiceOrders;
@@ -134,6 +135,15 @@ public static class DemoDataSeeder
             Backdate(db, entity, nameof(Entity.CreatedAt), now.AddDays(-60));
         await db.SaveChangesAsync(ct);
 
+        var desk = await db.Users.FirstOrDefaultAsync(u => u.Role == Roles.Atendente, ct);
+        var mechanic = await db.Users.FirstOrDefaultAsync(u => u.Role == Roles.Mecanico, ct);
+
+        void Log(User? who, ServiceOrder order, string description, DateTime at)
+        {
+            if (who is not null)
+                db.AuditEntries.Add(new AuditEntry(order.Id, who.Id, who.Name, description, at));
+        }
+
         const int orders = 34;
         for (var i = 0; i < orders; i++)
         {
@@ -143,6 +153,7 @@ public static class DemoDataSeeder
             var order = new ServiceOrder(vehicle.Id, job.Complaint);
             db.ServiceOrders.Add(order);
             Backdate(db, order, nameof(Entity.CreatedAt), opened);
+            Log(desk, order, OrderLog.Opened, opened);
 
             var fromEnd = orders - i;
             if (fromEnd is 1 or 3 or 6)
@@ -151,15 +162,29 @@ public static class DemoDataSeeder
                 continue;
             }
 
-            foreach (var (description, price) in job.Services)
-                db.Add(order.AddService(description, price));
-            foreach (var (sku, quantity) in job.Parts)
-                db.Add(order.AddPart(parts.Single(p => p.Sku == sku), quantity));
+            var cancelled = i is 5 or 17;
+            if (!cancelled)
+                Log(mechanic, order, OrderLog.Started, opened.AddHours(1));
 
-            if (i is 5 or 17)
+            var step = opened.AddHours(1);
+            foreach (var (description, price) in job.Services)
+            {
+                var item = order.AddService(description, price);
+                db.Add(item);
+                Log(mechanic, order, OrderLog.ServiceAdded(item), step = step.AddMinutes(12));
+            }
+            foreach (var (sku, quantity) in job.Parts)
+            {
+                var item = order.AddPart(parts.Single(p => p.Sku == sku), quantity);
+                db.Add(item);
+                Log(mechanic, order, OrderLog.PartUsed(item), step = step.AddMinutes(12));
+            }
+
+            if (cancelled)
             {
                 order.Cancel(parts);
                 Backdate(db, order, nameof(ServiceOrder.FinishedAt), opened.AddHours(2));
+                Log(desk, order, OrderLog.Cancelled, opened.AddHours(2));
             }
             else
             {
@@ -169,6 +194,7 @@ public static class DemoDataSeeder
                 {
                     order.Complete();
                     Backdate(db, order, nameof(ServiceOrder.FinishedAt), opened.AddHours(5));
+                    Log(mechanic, order, OrderLog.Completed(order), opened.AddHours(5));
                 }
             }
 

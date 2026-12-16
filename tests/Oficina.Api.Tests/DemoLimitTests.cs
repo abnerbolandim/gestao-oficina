@@ -1,8 +1,8 @@
-using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Oficina.Api.Contracts;
+using Oficina.Domain;
 using Oficina.Domain.Users;
 
 namespace Oficina.Api.Tests;
@@ -30,7 +30,7 @@ public class DemoLimitTests(OficinaApiFactory factory)
         Assert.Equal(HttpStatusCode.Created, last.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
         Assert.Equal(
-            $"A demonstração chegou ao limite de {limit.ToString("N0", CultureInfo.GetCultureInfo("pt-BR"))} clientes. Ela volta ao normal sozinha quando o servidor reinicia.",
+            $"A demonstração chegou ao limite de {BrazilianFormat.Number(limit)} clientes. Ela volta ao normal sozinha quando o servidor reinicia.",
             (await refused.Problem()).Title);
         Assert.Equal(HttpStatusCode.OK, edited.StatusCode);
     }

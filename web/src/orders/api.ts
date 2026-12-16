@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api/client'
-import type { Paged, ServiceOrder, ServiceOrderStatus, ServiceOrderSummary } from '../api/types'
+import type { AuditEntry, Paged, ServiceOrder, ServiceOrderStatus, ServiceOrderSummary } from '../api/types'
 
 export const pageSize = 20
 
@@ -21,6 +21,13 @@ export function useOrder(id: string) {
   return useQuery({
     queryKey: ['orders', 'one', id],
     queryFn: ({ signal }) => api<ServiceOrder>(`/service-orders/${id}`, { signal }),
+  })
+}
+
+export function useOrderActivity(id: string) {
+  return useQuery({
+    queryKey: ['orders', 'activity', id],
+    queryFn: ({ signal }) => api<AuditEntry[]>(`/service-orders/${id}/activity`, { signal }),
   })
 }
 
@@ -69,6 +76,7 @@ export function useChangeOrder(id: string) {
     onSuccess: (order, change) => {
       queryClient.setQueryData(['orders', 'one', id], order)
       queryClient.invalidateQueries({ queryKey: ['orders'], refetchType: 'none' })
+      queryClient.invalidateQueries({ queryKey: ['orders', 'activity', id] })
       if (change.kind === 'addPart' || change.kind === 'removePart' || change.kind === 'cancel')
         queryClient.invalidateQueries({ queryKey: ['parts'] })
     },

@@ -49,3 +49,5 @@ public record ServiceOrderResponse(
         order.StartedAt,
         order.FinishedAt);
 }
+
+public record AuditEntryResponse(DateTime At, string UserName, string Description);

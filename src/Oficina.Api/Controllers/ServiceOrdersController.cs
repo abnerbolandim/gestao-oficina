@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Oficina.Api.Auth;
 using Oficina.Api.Contracts;
 using Oficina.Api.Events;
 using Oficina.Domain.ServiceOrders;
@@ -80,6 +81,7 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
 
         var order = new ServiceOrder(request.VehicleId, request.Complaint);
         db.ServiceOrders.Add(order);
+        db.AuditEntries.Add(User.Audit(order.Id, OrderLog.Opened));
         await db.SaveChangesAsync(ct);
         return CreatedAtAction(nameof(Get), new { id = order.Id }, ServiceOrderResponse.From(order));
     }
@@ -89,8 +91,9 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
     public Task<ActionResult<ServiceOrderResponse>> AddService(Guid id, AddServiceRequest request, CancellationToken ct) =>
         Change(id, order =>
         {
-            db.Add(order.AddService(request.Description, request.Price));
-            return Task.CompletedTask;
+            var item = order.AddService(request.Description, request.Price);
+            db.Add(item);
+            return Task.FromResult(OrderLog.ServiceAdded(item));
         }, ct);
 
     [Authorize(Policy = Roles.Mecanico)]
@@ -98,8 +101,9 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
     public Task<ActionResult<ServiceOrderResponse>> RemoveService(Guid id, Guid itemId, CancellationToken ct) =>
         Change(id, order =>
         {
+            var item = order.Services.FirstOrDefault(s => s.Id == itemId);
             order.RemoveService(itemId);
-            return Task.CompletedTask;
+            return Task.FromResult(OrderLog.ServiceRemoved(item!));
         }, ct);
 
     [Authorize(Policy = Roles.Mecanico)]
@@ -109,7 +113,9 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
         {
             var part = await db.Parts.FirstOrDefaultAsync(p => p.Id == request.PartId, ct)
                 ?? throw new Domain.DomainException("Peça não encontrada.");
-            db.Add(order.AddPart(part, request.Quantity));
+            var item = order.AddPart(part, request.Quantity);
+            db.Add(item);
+            return OrderLog.PartUsed(item);
         }, ct);
 
     [Authorize(Policy = Roles.Mecanico)]
@@ -117,10 +123,11 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
     public Task<ActionResult<ServiceOrderResponse>> RemovePart(Guid id, Guid itemId, CancellationToken ct) =>
         Change(id, async order =>
         {
-            var partId = order.Parts.FirstOrDefault(p => p.Id == itemId)?.PartId
+            var item = order.Parts.FirstOrDefault(p => p.Id == itemId)
                 ?? throw new Domain.DomainException("Peça não encontrada nesta ordem.");
-            var part = await db.Parts.FirstAsync(p => p.Id == partId, ct);
+            var part = await db.Parts.FirstAsync(p => p.Id == item.PartId, ct);
             order.RemovePart(itemId, part);
+            return OrderLog.PartReturned(item);
         }, ct);
 
     [Authorize(Policy = Roles.Mecanico)]
@@ -129,7 +136,7 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
         Change(id, order =>
         {
             order.Start();
-            return Task.CompletedTask;
+            return Task.FromResult(OrderLog.Started);
         }, ct);
 
     [Authorize(Policy = Roles.Mecanico)]
@@ -147,6 +154,7 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
 
             var completed = ServiceOrderCompleted.From(order, owner.vehicle, owner.customer);
             db.OutboxMessages.Add(OutboxMessage.Create(ServiceOrderCompleted.Type, completed, completed.CompletedAt));
+            return OrderLog.Completed(order);
         }, ct);
 
     [Authorize(Policy = Roles.Atendente)]
@@ -157,15 +165,32 @@ public class ServiceOrdersController(OficinaDbContext db) : ControllerBase
             var partIds = order.Parts.Select(p => p.PartId).Distinct().ToList();
             var parts = await db.Parts.Where(p => partIds.Contains(p.Id)).ToListAsync(ct);
             order.Cancel(parts);
+            return OrderLog.Cancelled;
         }, ct);
 
-    private async Task<ActionResult<ServiceOrderResponse>> Change(Guid id, Func<ServiceOrder, Task> change, CancellationToken ct)
+    [HttpGet("{id:guid}/activity")]
+    public async Task<ActionResult<List<AuditEntryResponse>>> Activity(Guid id, CancellationToken ct)
+    {
+        if (!await db.ServiceOrders.AnyAsync(o => o.Id == id, ct))
+            return NotFound();
+
+        return await db.AuditEntries
+            .AsNoTracking()
+            .Where(e => e.SubjectId == id)
+            .OrderBy(e => e.At)
+            .ThenBy(e => e.Id)
+            .Select(e => new AuditEntryResponse(e.At, e.UserName, e.Description))
+            .ToListAsync(ct);
+    }
+
+    private async Task<ActionResult<ServiceOrderResponse>> Change(Guid id, Func<ServiceOrder, Task<string>> change, CancellationToken ct)
     {
         var order = await Load(id, ct);
         if (order is null)
             return NotFound();
 
-        await change(order);
+        var description = await change(order);
+        db.AuditEntries.Add(User.Audit(order.Id, description));
         db.Entry(order).Property(o => o.Status).IsModified = true;
         await db.SaveChangesAsync(ct);
         return ServiceOrderResponse.From(order);
