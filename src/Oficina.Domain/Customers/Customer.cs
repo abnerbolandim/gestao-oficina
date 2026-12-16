@@ -39,6 +39,7 @@ public class Customer : Entity
             return null;
         if (text.Length > 160 || !MailAddress.TryCreate(text, out var address) || address.Address != text)
             throw new DomainException("E-mail inválido.");
+        Guard.Polite(text, "E-mail");
         return text.ToLowerInvariant();
     }
 }

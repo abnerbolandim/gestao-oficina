@@ -139,6 +139,7 @@ A demo é pública e a senha está aqui no README, então o projeto foi pensado 
 - Números absurdos não quebram nada: a quantidade vai até 10.000 por vez, o estoque até 100.000 unidades, uma OS até 50 serviços e 50 peças, e a página da lista até 10.000.
 - Na agenda, só vale agendar até 90 dias à frente, e datas fora de 2000 a 2100 recebem uma mensagem clara em vez de um erro.
 - Na demonstração no ar, cada tabela (clientes, veículos, peças, OS e agendamentos) aceita no máximo 500 cadastros, para ninguém lotar o banco gratuito. Editar continua liberado, e o limite volta a zero quando o servidor reinicia e a demonstração é limpa.
+- Nomes, descrições e e-mails não aceitam palavrões nem abreviações ofensivas (fdp, vsf e companhia), mesmo disfarçados com acento, números no lugar de letras, letras repetidas ou separadas por ponto. A comparação é por palavra inteira, então sobrenomes como Pinto e Cunha passam normalmente.
 - Na busca, `%` e `_` contam como letra comum, e não como curinga do SQL.
 
 **Na rede**
@@ -235,7 +236,7 @@ npm run lint
 docker build services/notifications
 ```
 
-- **API e domínio:** 125 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
+- **API e domínio:** 153 testes. Os de integração sobem um PostgreSQL e um RabbitMQ de verdade com Testcontainers.
 - **Painel:** 67 testes com Vitest e Testing Library.
 - **Serviço Java:** 14 testes, que rodam dentro do build da imagem.
 - **No navegador:** Playwright abre o Chrome com a oficina rodando no Docker Compose. A atendente cadastra cliente, carro e peça e abre a OS, o mecânico lança o serviço e conclui, e o teste espera o recibo chegar no Mailpit. Outro teste abre duas janelas, uma da atendente e uma do mecânico, e confere que o cliente novo aparece na tela do mecânico sem recarregar. Para rodar: `docker compose up -d --build` e depois `npm run e2e` dentro de `web`.

@@ -9,7 +9,14 @@ public static class Guard
             throw new DomainException($"{field} é obrigatório.");
         if (text.Length > maxLength)
             throw new DomainException($"{field} pode ter no máximo {maxLength} caracteres.");
+        Polite(text, field);
         return text;
+    }
+
+    public static void Polite(string text, string field)
+    {
+        if (Profanity.Contains(text))
+            throw new DomainException($"{field} tem uma palavra que não pode ser usada aqui.");
     }
 
     public static string Digits(string? value) =>
