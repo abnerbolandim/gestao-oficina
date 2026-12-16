@@ -35,6 +35,8 @@ services:
         value: "true"
       - key: Seed__ResetDemoData
         value: "true"
+      - key: Demo__MaxRecords
+        value: "500"
       - key: Notifications__WakeUrl
         value: https://oficina-notifications.onrender.com/actuator/health
       - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
